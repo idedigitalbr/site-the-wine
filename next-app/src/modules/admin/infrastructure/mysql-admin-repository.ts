@@ -978,6 +978,21 @@ function customerOrder(sort: AdminCustomerQuery['sort']): string {
   return 'name COLLATE utf8mb4_unicode_ci ASC, customerKey ASC';
 }
 
+function buildCustomerAccount(customer: CustomerRow): AdminCustomerAccount {
+  return {
+    name: customer.accountName ?? customer.name,
+    email: customer.accountEmail ?? customer.email ?? '',
+    emailVerified: Boolean(customer.emailVerified),
+    birthDate: customer.birthDate,
+    createdAt: customer.accountCreatedAt ?? customer.createdAt,
+    updatedAt: customer.accountUpdatedAt ?? customer.createdAt,
+    termsAcceptedAt: customer.termsAcceptedAt ?? null,
+    termsVersion: customer.termsVersion ?? null,
+    marketingConsent: Boolean(customer.marketingConsent),
+    cpfRegistered: Boolean(customer.cpfRegistered),
+  };
+}
+
 export class MysqlAdminRepository implements AdminRepository {
   async getDashboard(query: AdminDashboardQuery): Promise<AdminDashboard> {
     const fromDate = query.fromDate;
@@ -1128,18 +1143,7 @@ export class MysqlAdminRepository implements AdminRepository {
     const [customerRows] = await pool.execute<CustomerRow[]>(`SELECT * FROM (${customerSummarySelect}) customers_union WHERE customerKey = ? LIMIT 1`, [`customer:${customerId}`]);
     const customer = customerRows[0];
     if (!customer) return null;
-    const account: AdminCustomerAccount = {
-      name: customer.accountName ?? customer.name,
-      email: customer.accountEmail ?? customer.email ?? '',
-      emailVerified: Boolean(customer.emailVerified),
-      birthDate: customer.birthDate,
-      createdAt: customer.accountCreatedAt ?? customer.createdAt,
-      updatedAt: customer.accountUpdatedAt ?? customer.createdAt,
-      termsAcceptedAt: customer.termsAcceptedAt ?? null,
-      termsVersion: customer.termsVersion ?? null,
-      marketingConsent: Boolean(customer.marketingConsent),
-      cpfRegistered: Boolean(customer.cpfRegistered),
-    };
+    const account = buildCustomerAccount(customer);
     const id = Number(customer.id);
 
     const [reservationRows, activityRows] = await Promise.all([

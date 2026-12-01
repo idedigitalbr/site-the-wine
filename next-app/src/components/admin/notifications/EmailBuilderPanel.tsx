@@ -1,7 +1,7 @@
-/* eslint-disable complexity, sonarjs/cognitive-complexity, @next/next/no-img-element */
+/* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Copy, Eye, FileText, Image as ImageIcon, Link2, LoaderCircle, Minus, MoveDown, MoveUp, Save, Send, Space, Trash2, Type, Upload } from 'lucide-react';
 import type { SystemEmailTemplate } from '@/modules/system/application/ports';
 import { createEmptyEmailDocument, extractUsedVariables, newBlockId, normalizeLegacyTemplate, previewValues, type EmailBlock, type EmailDraft } from '@/modules/notifications/domain/email-document';
@@ -10,6 +10,20 @@ import { renderEmailDocument } from '@/modules/notifications/domain/email-render
 
 type Props = { templates: SystemEmailTemplate[]; onSaved: () => Promise<void> };
 function freshDraft(): EmailDraft { return { name: '', subject: 'Sua reserva está confirmada — {{reservation_code}}', document: createEmptyEmailDocument() }; }
+
+type NewBlockType = 'text' | 'image' | 'document' | 'button' | 'divider' | 'spacer';
+
+function createBlock(type: NewBlockType): EmailBlock {
+  const id = newBlockId();
+  switch (type) {
+    case 'text': return { id, type, parts: [{ kind: 'paragraph', align: 'left', items: [[{ text: 'Escreva sua mensagem aqui.' }]] }] };
+    case 'image': return { id, type, source: { kind: 'restaurantBanner' }, alt: 'Imagem do The Wine Experience' };
+    case 'document': return { id, type, source: { id: '', filename: 'Novo documento' }, label: 'Baixar documento' };
+    case 'button': return { id, type, label: 'Ver minha reserva', href: '{{private_link}}' };
+    case 'divider': return { id, type };
+    default: return { id, type: 'spacer', size: 16 };
+  }
+}
 
 function AssetUpload({ kind, onUploaded }: { kind: 'image' | 'document'; onUploaded: (result: { id: string; filename?: string }) => void }) {
   const [busy, setBusy] = useState(false);
@@ -22,9 +36,46 @@ function TextBlockEditor({ block, onChange }: { block: Extract<EmailBlock, { typ
   return <div className="rounded border border-border bg-surface-muted p-3"><div className="mb-2 flex items-center gap-2 text-xs text-muted"><span className="rounded bg-surface px-2 py-1 font-semibold">Parágrafo</span><b>B</b><i>I</i><Link2 size={14} /></div><textarea aria-label="Conteúdo do texto" value={value} onChange={(event) => onChange({ ...block, parts: [{ kind: 'paragraph', align: 'left', items: event.target.value.split(/\n/).map((text) => [{ text }]) }] })} className="min-h-28 w-full resize-y rounded border border-border bg-surface p-3 text-sm text-foreground outline-none focus:border-primary" /></div>;
 }
 
+const BLOCK_META: Record<EmailBlock['type'], { title: string; icon: ReactNode }> = {
+  text: { title: 'Texto', icon: <Type size={17} /> },
+  image: { title: 'Imagem', icon: <ImageIcon size={17} /> },
+  document: { title: 'Documento', icon: <FileText size={17} /> },
+  button: { title: 'Botão', icon: <Link2 size={17} /> },
+  divider: { title: 'Separador', icon: <Minus size={17} /> },
+  spacer: { title: 'Espaçamento', icon: <Space size={17} /> },
+};
+
+function ImageBlockEditor({ block, onChange }: { block: Extract<EmailBlock, { type: 'image' }>; onChange: (block: EmailBlock) => void }) {
+  const src = block.source.kind === 'restaurantBanner' ? '/assets/Rodape/foto-rodape-banner.webp' : `/api/email-assets/${block.source.id}`;
+  return <div className="space-y-2"><div className="overflow-hidden rounded border border-border bg-surface-muted"><img src={src} alt={block.alt} className="h-32 w-full object-cover" /></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => onChange({ ...block, source: { kind: 'restaurantBanner' } })} className="rounded border border-border px-3 py-2 text-xs">Usar imagem padrão</button><AssetUpload kind="image" onUploaded={(result) => onChange({ ...block, source: { kind: 'asset', id: result.id } })} /></div><label className="block text-xs font-semibold text-muted">Texto alternativo<input value={block.alt} onChange={(event) => onChange({ ...block, alt: event.target.value })} className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm" /></label></div>;
+}
+
+function DocumentBlockEditor({ block, onChange }: { block: Extract<EmailBlock, { type: 'document' }>; onChange: (block: EmailBlock) => void }) {
+  return <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-border bg-surface-muted p-3"><span className="text-sm">{block.source.filename}</span><AssetUpload kind="document" onUploaded={(result) => onChange({ ...block, source: { id: result.id, filename: result.filename ?? block.source.filename } })} /></div>;
+}
+
+function ButtonBlockEditor({ block, onChange }: { block: Extract<EmailBlock, { type: 'button' }>; onChange: (block: EmailBlock) => void }) {
+  return <div className="grid gap-2 sm:grid-cols-2"><label className="text-xs font-semibold text-muted">Texto do botão<input value={block.label} onChange={(event) => onChange({ ...block, label: event.target.value })} className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm" /></label><label className="text-xs font-semibold text-muted">Link<input value={block.href} onChange={(event) => onChange({ ...block, href: event.target.value })} className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm" /></label></div>;
+}
+
+function SpacerBlockEditor({ block, onChange }: { block: Extract<EmailBlock, { type: 'spacer' }>; onChange: (block: EmailBlock) => void }) {
+  return <label className="block text-xs font-semibold text-muted">Altura<select value={block.size} onChange={(event) => onChange({ ...block, size: Number(event.target.value) as 8 | 16 | 24 | 32 })} className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm"><option value="8">8 px</option><option value="16">16 px</option><option value="24">24 px</option><option value="32">32 px</option></select></label>;
+}
+
+function BlockBody({ block, onChange }: { block: EmailBlock; onChange: (block: EmailBlock) => void }) {
+  switch (block.type) {
+    case 'text': return <TextBlockEditor block={block} onChange={onChange} />;
+    case 'image': return <ImageBlockEditor block={block} onChange={onChange} />;
+    case 'document': return <DocumentBlockEditor block={block} onChange={onChange} />;
+    case 'button': return <ButtonBlockEditor block={block} onChange={onChange} />;
+    case 'spacer': return <SpacerBlockEditor block={block} onChange={onChange} />;
+    default: return null;
+  }
+}
+
 function BlockCard({ block, index, total, onChange, onMove, onDuplicate, onRemove }: { block: EmailBlock; index: number; total: number; onChange: (block: EmailBlock) => void; onMove: (direction: -1 | 1) => void; onDuplicate: () => void; onRemove: () => void }) {
-  const title = block.type === 'text' ? 'Texto' : block.type === 'image' ? 'Imagem' : block.type === 'document' ? 'Documento' : block.type === 'button' ? 'Botão' : block.type === 'divider' ? 'Separador' : 'Espaçamento';
-  return <article className="rounded-lg border border-border bg-surface p-3 shadow-sm"><div className="mb-3 flex items-center justify-between gap-2"><div className="flex items-center gap-2 text-sm font-semibold text-foreground">{block.type === 'text' ? <Type size={17} /> : block.type === 'image' ? <ImageIcon size={17} /> : block.type === 'document' ? <FileText size={17} /> : block.type === 'button' ? <Link2 size={17} /> : block.type === 'divider' ? <Minus size={17} /> : <Space size={17} />}{title}</div><div className="flex items-center gap-1 text-muted"><button type="button" aria-label="Mover para cima" disabled={index === 0} onClick={() => onMove(-1)}><MoveUp size={15} /></button><button type="button" aria-label="Mover para baixo" disabled={index === total - 1} onClick={() => onMove(1)}><MoveDown size={15} /></button><button type="button" aria-label="Duplicar bloco" onClick={onDuplicate}><Copy size={15} /></button><button type="button" aria-label="Remover bloco" onClick={onRemove} className="text-status-danger"><Trash2 size={15} /></button></div></div>{block.type === 'text' && <TextBlockEditor block={block} onChange={onChange} />}{block.type === 'image' && <div className="space-y-2"><div className="overflow-hidden rounded border border-border bg-surface-muted"><img src={block.source.kind === 'restaurantBanner' ? '/assets/Rodape/foto-rodape-banner.webp' : `/api/email-assets/${block.source.id}`} alt={block.alt} className="h-32 w-full object-cover" /></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => onChange({ ...block, source: { kind: 'restaurantBanner' } })} className="rounded border border-border px-3 py-2 text-xs">Usar imagem padrão</button><AssetUpload kind="image" onUploaded={(result) => onChange({ ...block, source: { kind: 'asset', id: result.id } })} /></div><label className="block text-xs font-semibold text-muted">Texto alternativo<input value={block.alt} onChange={(event) => onChange({ ...block, alt: event.target.value })} className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm" /></label></div>}{block.type === 'document' && <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-border bg-surface-muted p-3"><span className="text-sm">{block.source.filename}</span><AssetUpload kind="document" onUploaded={(result) => onChange({ ...block, source: { id: result.id, filename: result.filename ?? block.source.filename } })} /></div>}{block.type === 'button' && <div className="grid gap-2 sm:grid-cols-2"><label className="text-xs font-semibold text-muted">Texto do botão<input value={block.label} onChange={(event) => onChange({ ...block, label: event.target.value })} className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm" /></label><label className="text-xs font-semibold text-muted">Link<input value={block.href} onChange={(event) => onChange({ ...block, href: event.target.value })} className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm" /></label></div>}{block.type === 'spacer' && <label className="block text-xs font-semibold text-muted">Altura<select value={block.size} onChange={(event) => onChange({ ...block, size: Number(event.target.value) as 8 | 16 | 24 | 32 })} className="mt-1 w-full rounded border border-border bg-surface px-3 py-2 text-sm"><option value="8">8 px</option><option value="16">16 px</option><option value="24">24 px</option><option value="32">32 px</option></select></label>}</article>;
+  const { title, icon } = BLOCK_META[block.type];
+  return <article className="rounded-lg border border-border bg-surface p-3 shadow-sm"><div className="mb-3 flex items-center justify-between gap-2"><div className="flex items-center gap-2 text-sm font-semibold text-foreground">{icon}{title}</div><div className="flex items-center gap-1 text-muted"><button type="button" aria-label="Mover para cima" disabled={index === 0} onClick={() => onMove(-1)}><MoveUp size={15} /></button><button type="button" aria-label="Mover para baixo" disabled={index === total - 1} onClick={() => onMove(1)}><MoveDown size={15} /></button><button type="button" aria-label="Duplicar bloco" onClick={onDuplicate}><Copy size={15} /></button><button type="button" aria-label="Remover bloco" onClick={onRemove} className="text-status-danger"><Trash2 size={15} /></button></div></div><BlockBody block={block} onChange={onChange} /></article>;
 }
 
 export function EmailBuilderPanel({ templates, onSaved }: Props) {
@@ -32,7 +83,7 @@ export function EmailBuilderPanel({ templates, onSaved }: Props) {
   const rendered = useMemo(() => renderEmailDocument(draft, previewValues), [draft]); const usedVariables = extractUsedVariables(draft);
   const updateBlocks = (blocks: EmailBlock[]) => setDraft((current) => ({ ...current, document: { ...current.document, blocks } }));
   const updateBlock = (index: number, block: EmailBlock) => updateBlocks(draft.document.blocks.map((item, itemIndex) => itemIndex === index ? block : item));
-  const addBlock = (type: 'text' | 'image' | 'document' | 'button' | 'divider' | 'spacer') => { const block: EmailBlock = type === 'text' ? { id: newBlockId(), type, parts: [{ kind: 'paragraph', align: 'left', items: [[{ text: 'Escreva sua mensagem aqui.' }]] }] } : type === 'image' ? { id: newBlockId(), type, source: { kind: 'restaurantBanner' }, alt: 'Imagem do The Wine Experience' } : type === 'document' ? { id: newBlockId(), type, source: { id: '', filename: 'Novo documento' }, label: 'Baixar documento' } : type === 'button' ? { id: newBlockId(), type, label: 'Ver minha reserva', href: '{{private_link}}' } : type === 'divider' ? { id: newBlockId(), type } : { id: newBlockId(), type, size: 16 }; updateBlocks([...draft.document.blocks, block]); };
+  const addBlock = (type: NewBlockType) => updateBlocks([...draft.document.blocks, createBlock(type)]);
   const save = async () => { setBusy(true); try { const response = await fetch('/api/admin/notifications/email/templates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(draft) }); if (!response.ok) throw new Error(); setStatus('Modelo salvo com sucesso.'); await onSaved(); } catch { setStatus('Não foi possível salvar o modelo.'); } finally { setBusy(false); } };
   const sendTest = async () => { if (!testEmail.trim()) { setStatus('Informe um e-mail para o teste.'); return; } setBusy(true); try { const response = await fetch('/api/admin/notifications/email/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...draft, to: testEmail.trim() }) }); if (!response.ok) throw new Error(); setStatus('Teste enviado.'); } catch { setStatus('Não foi possível enviar o teste.'); } finally { setBusy(false); } };
   const broadcast = async () => { setBusy(true); try { const response = await fetch('/api/admin/notifications/email/prepare', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(draft) }); if (!response.ok) throw new Error(); const result = await response.json() as { prepared: number }; setStatus(`${result.prepared} cliente(s) compatível(is) foram identificados.`); } catch { setStatus('Não foi possível preparar a notificação.'); } finally { setBusy(false); } };

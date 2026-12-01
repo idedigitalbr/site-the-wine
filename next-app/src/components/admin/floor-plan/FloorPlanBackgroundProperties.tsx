@@ -19,7 +19,8 @@ function parseMeters(value: string) { const parsed = Number(value.replace(',', '
 function MeterField({ label, value, disabled, onCommit }: { label: string; value: number; disabled: boolean; onCommit: (value: number) => void }) {
   const [draft, setDraft] = useState(() => meters(value));
   const [invalid, setInvalid] = useState(false);
-  useEffect(() => { setDraft(meters(value)); setInvalid(false); }, [value]);
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (syncedValue !== value) { setSyncedValue(value); setDraft(meters(value)); setInvalid(false); }
   const commit = () => { const parsed = parseMeters(draft); if (!parsed) { setInvalid(true); return; } setInvalid(false); setDraft(meters(parsed)); onCommit(parsed); };
   return <label className="floor-plan-field"><span>{label}</span><input value={draft} type="text" inputMode="decimal" disabled={disabled} aria-disabled={disabled} aria-invalid={invalid} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); commit(); } if (event.key === 'Escape') { setDraft(meters(value)); setInvalid(false); event.currentTarget.blur(); } }} onBlur={commit} />{invalid && <small className="text-status-danger">Informe uma medida maior que zero.</small>}</label>;
 }
