@@ -7,9 +7,9 @@ export const siteConfig = {
     'Uma jornada sensorial por rótulos selecionados, gastronomia autoral contemporânea e momentos memoráveis em Belém.',
   canonical: 'https://thewineexperience.com.br/',
   themeColor: '#050505',
-  phoneDisplay: '(91) 98404-0710',
-  phoneE164: '+5591984040710',
-  whatsappPhone: '5591984040710',
+  phoneDisplay: '(91) 9279-3187',
+  phoneE164: '+559192793187',
+  whatsappPhone: '559192793187',
   address: {
     street: 'Av. Alcindo Cacela, 1848',
     complement: 'Mezanino do +B Supermercados - Unidade Alcindo Cacela',

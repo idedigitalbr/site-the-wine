@@ -250,7 +250,7 @@ export default function TermosEPrivacidadePage() {
                     Canal de Contato sobre Privacidade
                   </h3>
                   <p className="legal-text">
-                    Se você tiver quaisquer dúvidas sobre nossas práticas de privacidade ou desejar exercer seus direitos como titular de dados, entre em contato através do nosso WhatsApp oficial <strong>(91) 98404-0710</strong> ou presencialmente em nosso espaço.
+                    Se você tiver quaisquer dúvidas sobre nossas práticas de privacidade ou desejar exercer seus direitos como titular de dados, entre em contato através do nosso WhatsApp oficial <strong>(91) 9279-3187</strong> ou presencialmente em nosso espaço.
                   </p>
 
                   <div className="legal-effective-badge">

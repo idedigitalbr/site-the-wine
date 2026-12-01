@@ -271,7 +271,7 @@ async function persistReservationWhatsappNumber(number: string): Promise<string>
   const result = await response.json().catch(() => ({})) as { reservationWhatsappNumber?: unknown };
   if (!response.ok) {
     throw new Error(response.status === 400
-      ? 'Informe o número com código do país, DDD e telefone. Ex.: +55 91 98404-0710.'
+      ? 'Informe o número com código do país, DDD e telefone. Ex.: +55 91 9279-3187.'
       : 'Não foi possível salvar o número do WhatsApp.');
   }
   if (typeof result.reservationWhatsappNumber !== 'string') {
@@ -321,7 +321,7 @@ function ReservationWhatsappNumberForm({ initialNumber, onSaved }: {
             required
             value={whatsappNumber}
             onChange={(event) => setWhatsappNumber(event.target.value)}
-            placeholder="+55 (91) 98404-0710"
+            placeholder="+55 (91) 9279-3187"
             className="admin-input"
           />
           <span className="mt-1 block text-xs text-muted">Inclua o código do país, DDD e telefone. Esse número será usado nos botões de reserva encaminhados ao WhatsApp.</span>

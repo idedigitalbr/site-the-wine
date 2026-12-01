@@ -114,7 +114,7 @@ export function Footer() {
           </div>
 
           <a href={whatsappLinks.contact} target="_blank" rel="noopener noreferrer" className="footer-whatsapp-number">
-            (91) 98404-0710
+            (91) 9279-3187
           </a>
 
           <a href={whatsappLinks.contact} target="_blank" rel="noopener noreferrer" className="footer-whatsapp-btn">

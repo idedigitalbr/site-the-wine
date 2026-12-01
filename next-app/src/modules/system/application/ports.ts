@@ -36,7 +36,7 @@ export type AdminSystem = {
   reservationWhatsappNumber: string;
 };
 
-export const defaultReservationWhatsappNumber = '5591984040710';
+export const defaultReservationWhatsappNumber = '559192793187';
 
 export type PublicReservationSettings = {
   publicReservationEnabled: boolean;

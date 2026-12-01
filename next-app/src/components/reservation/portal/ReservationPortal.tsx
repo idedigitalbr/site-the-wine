@@ -257,7 +257,7 @@ function ReservationCard({ reservation, secureToken }: { reservation: PortalRese
       {!secureToken && <p className="mt-5 text-xs leading-relaxed text-muted">Para cancelar ou alterar a reserva, use o link privado recebido na confirmação.</p>}
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/reservas" className="reservation-primary-button">Nova reserva <ArrowRight aria-hidden="true" size={16} /></Link>
-        <a href="https://wa.me/5591984040710" target="_blank" rel="noreferrer" className="reservation-secondary-button">Falar com a equipe <ExternalLink aria-hidden="true" size={15} /></a>
+        <a href="https://wa.me/559192793187" target="_blank" rel="noreferrer" className="reservation-secondary-button">Falar com a equipe <ExternalLink aria-hidden="true" size={15} /></a>
       </div>
     </article>
   );
