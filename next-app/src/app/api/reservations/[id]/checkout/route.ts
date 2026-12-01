@@ -2,6 +2,8 @@ import { authJson, readJsonBody } from '@/server/customer-auth/http';
 import { hasTrustedOrigin } from '@/server/customer-auth/origin';
 import { getCustomerSession } from '@/server/customer-auth/service';
 import { getReservationCheckoutContext, startReservationCheckout } from '@/server/reservations/reservation-checkout';
+import { queueReservationConfirmation } from '@/server/notifications/composition';
+import { calculateEndTime } from '@/modules/reservations/domain/availability';
 import { demoCheckoutPolicy } from '@/server/payments/checkout-policy';
 import { z } from 'zod';
 
@@ -38,6 +40,22 @@ function checkoutFailure(error: unknown): Response {
   console.error('Reservation checkout operation failed', error);
   return authJson({ error: 'checkout_unavailable', message: 'Não foi possível processar o checkout agora.' }, 503);
 }
+
+async function processCheckout(id: number, userId: string, input: z.infer<typeof startSchema>) {
+  const checkoutContext = await getReservationCheckoutContext(id, userId);
+  if (!checkoutContext) throw new Error('reservation_not_found');
+  const result = await startReservationCheckout(id, userId, { ...input, pixTtlSeconds: demoCheckoutPolicy.pixTtlSeconds });
+  if (result.status === 'paid') await queueReservationConfirmation({
+    reservationId: id,
+    publicCode: checkoutContext.reservation.publicCode,
+    reservationDate: checkoutContext.summary.date,
+    startTime: checkoutContext.summary.time,
+    endTime: calculateEndTime(checkoutContext.summary.time, checkoutContext.summary.durationMinutes),
+    guestCount: checkoutContext.summary.guestCount,
+  });
+  return result;
+}
+
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   if (!hasTrustedOrigin(request)) return authJson({ error: 'untrusted_origin' }, 403);
   const session = await getCustomerSession(request);
@@ -49,7 +67,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const parsed = startSchema.safeParse(body);
   if (!parsed.success) return authJson({ error: 'invalid_input', fields: parsed.error.issues.map((issue) => issue.path.join('.')) }, 400);
   try {
-    const result = await startReservationCheckout(id, session.user.id, { ...parsed.data, pixTtlSeconds: demoCheckoutPolicy.pixTtlSeconds });
+    const result = await processCheckout(id, session.user.id, parsed.data);
     return authJson(result, 200, { 'Cache-Control': 'private, no-store' });
   } catch (error) {
     return checkoutFailure(error);

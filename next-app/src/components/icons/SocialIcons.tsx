@@ -38,7 +38,7 @@ export function InstagramIcon({ className, ...props }: SVGProps<SVGSVGElement>) 
   );
 }
 
-export function WhatsAppIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
+export function WhatsAppIcon({ className, size, ...props }: SVGProps<SVGSVGElement> & { size?: number }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -49,6 +49,8 @@ export function WhatsAppIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
       strokeLinejoin="round"
       className={className}
       aria-hidden="true"
+      width={size}
+      height={size}
       {...props}
     >
       <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9l-5.05 .9" />

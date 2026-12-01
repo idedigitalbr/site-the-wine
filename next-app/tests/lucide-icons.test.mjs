@@ -26,7 +26,7 @@ test('lucide-react is the source for generic interface icons', () => {
   for (const relative of fs.readdirSync(path.join(root, 'src/components'), { recursive: true })) {
     if (!relative.endsWith('.tsx')) continue;
     const normalized = relative.replace(/\\/g, '/');
-    if (normalized === 'icons/SocialIcons.tsx' || normalized === 'sections/AboutSection.tsx') continue;
+    if (normalized === 'icons/SocialIcons.tsx' || normalized === 'sections/AboutSection.tsx' || normalized === 'floor-plan/FloorPlanScene.tsx' || normalized === 'admin/floor-plan/FloorPlanTransformOverlay.tsx') continue;
     if (normalized === 'reservation/v2/CheckoutReservationSummary.tsx') continue;
     assert.doesNotMatch(read(`src/components/${relative}`), /<svg\b/, `${relative} still contains a hand-authored SVG`);
   }

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { AdminNotificationsView } from '@/components/admin/AdminNotificationsView';
-import { listNotifications } from '@/server/notifications/composition';
+import { loadSystemConfiguration } from '@/server/system/composition';
 
 export const metadata: Metadata = { title: 'Notificações | The Wine Operations' };
 
 export default async function AdminNotificationsPage() {
-  return <AdminNotificationsView initialNotifications={await listNotifications(100)} />;
+  const initialSystem = await loadSystemConfiguration();
+  return <AdminNotificationsView initialSystem={initialSystem} />;
 }

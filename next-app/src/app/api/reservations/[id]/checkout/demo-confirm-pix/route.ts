@@ -3,6 +3,9 @@ import { authJson, readJsonBody } from '@/server/customer-auth/http';
 import { hasTrustedOrigin } from '@/server/customer-auth/origin';
 import { getCustomerSession } from '@/server/customer-auth/service';
 import { confirmReservationDemoPix } from '@/server/reservations/reservation-checkout';
+import { getReservationCheckoutContext } from '@/server/reservations/reservation-checkout';
+import { queueReservationConfirmation } from '@/server/notifications/composition';
+import { calculateEndTime } from '@/modules/reservations/domain/availability';
 
 export const runtime = 'nodejs';
 
@@ -34,7 +37,17 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const parsed = inputSchema.safeParse(await readJsonBody(request));
   if (!parsed.success) return authJson({ error: 'invalid_input', fields: parsed.error.issues.map((issue) => issue.path.join('.')) }, 400);
   try {
+    const checkoutContext = await getReservationCheckoutContext(id, session.user.id);
+    if (!checkoutContext) return authJson({ error: 'reservation_not_found', message: 'Não encontramos essa reserva.' }, 404);
     const result = await confirmReservationDemoPix(id, session.user.id, parsed.data);
+    if (result.status === 'paid') await queueReservationConfirmation({
+      reservationId: id,
+      publicCode: checkoutContext.reservation.publicCode,
+      reservationDate: checkoutContext.summary.date,
+      startTime: checkoutContext.summary.time,
+      endTime: calculateEndTime(checkoutContext.summary.time, checkoutContext.summary.durationMinutes),
+      guestCount: checkoutContext.summary.guestCount,
+    });
     return authJson(result, 200, { 'Cache-Control': 'private, no-store' });
   } catch (error) {
     return failure(error);

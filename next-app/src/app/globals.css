@@ -466,6 +466,242 @@ main.reservation-page-wrapper {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 18%, transparent);
 }
 
+.reservation-admin-theme .admin-customers-heading {
+  display: block;
+}
+
+.reservation-admin-theme .admin-filter-toolbar {
+  position: relative;
+  margin-top: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--border-strong) 58%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface-muted) 72%, var(--surface));
+  padding: 0.875rem 1rem 1rem;
+  box-shadow: 0 8px 20px rgb(55 43 25 / 4%);
+}
+
+.reservation-admin-theme .admin-filter-toolbar-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+.reservation-admin-theme .admin-customers-search-form {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.reservation-admin-theme .admin-search-control {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+
+.reservation-admin-theme .admin-search-icon {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 0.875rem;
+  pointer-events: none;
+  color: var(--muted);
+  transform: translateY(-50%);
+  transition: color 160ms ease;
+}
+
+.reservation-admin-theme .admin-search-control:focus-within .admin-search-icon {
+  color: var(--primary);
+}
+
+.reservation-admin-theme .admin-search-input {
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem 0.625rem 2.75rem;
+  border-color: color-mix(in srgb, var(--border-strong) 68%, transparent);
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgb(55 43 25 / 4%);
+}
+
+.reservation-admin-theme .admin-search-input::placeholder {
+  color: color-mix(in srgb, var(--muted) 88%, var(--foreground));
+}
+
+.reservation-admin-theme .admin-search-button {
+  min-height: 2.75rem;
+  min-width: 7.25rem;
+  white-space: nowrap;
+}
+
+.reservation-admin-theme .admin-filter-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 8.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+
+.reservation-admin-theme .admin-filter-button:hover,
+.reservation-admin-theme .admin-filter-button:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+  outline: none;
+}
+
+.reservation-admin-theme .admin-filter-count {
+  display: inline-flex;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.reservation-admin-theme .admin-filter-toolbar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.reservation-admin-theme .admin-active-filter {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  padding: 0.45rem 0.7rem;
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+
+.reservation-admin-theme .admin-active-filter:hover,
+.reservation-admin-theme .admin-active-filter:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+  outline: none;
+}
+
+.reservation-admin-theme .admin-filter-divider {
+  width: 1px;
+  height: 1.75rem;
+  background: var(--border-strong);
+  opacity: 0.65;
+}
+
+.reservation-admin-theme .admin-sort-menu {
+  position: relative;
+}
+
+.reservation-admin-theme .admin-sort-trigger {
+  display: inline-flex;
+  min-height: 2.5rem;
+  min-width: 12rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 0.625rem 0.8rem;
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.reservation-admin-theme .admin-sort-trigger:hover,
+.reservation-admin-theme .admin-sort-trigger:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+  outline: none;
+}
+
+.reservation-admin-theme .admin-sort-trigger svg {
+  color: var(--muted);
+  transition: transform 160ms ease;
+}
+
+.reservation-admin-theme .admin-sort-menu-panel {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  z-index: 30;
+  width: 15rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 0.35rem;
+  box-shadow: 0 12px 30px rgb(55 43 25 / 12%);
+}
+
+.reservation-admin-theme .admin-sort-menu-option {
+  display: flex;
+  width: 100%;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: calc(var(--radius-sm) - 2px);
+  padding: 0.5rem 0.65rem;
+  color: var(--foreground);
+  font-size: 0.75rem;
+  text-align: left;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.reservation-admin-theme .admin-sort-menu-option:hover,
+.reservation-admin-theme .admin-sort-menu-option:focus-visible,
+.reservation-admin-theme .admin-sort-menu-option.is-selected {
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  color: var(--primary);
+  outline: none;
+}
+
+.reservation-admin-theme .admin-sort-menu-check {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+@media (max-width: 639px) {
+  .reservation-admin-theme .admin-filter-toolbar-row {
+    flex-direction: column;
+  }
+
+  .reservation-admin-theme .admin-customers-search-form {
+    flex-direction: column;
+  }
+
+  .reservation-admin-theme .admin-search-button {
+    width: 100%;
+  }
+
+  .reservation-admin-theme .admin-filter-button {
+    width: 100%;
+  }
+
+  .reservation-admin-theme .admin-sort-trigger {
+    min-width: min(12rem, 100%);
+  }
+}
+
 /* V2.4 visual modules */
 .reservation-theme .reservation-page-content { width: min(100%, 1080px); margin: 0 auto; padding: 68px 20px 88px; }
 .reservation-theme .reservation-header-container { max-width: none; width: 100%; margin: 0 auto; text-align: center; }

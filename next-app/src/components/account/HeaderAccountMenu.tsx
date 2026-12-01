@@ -1,14 +1,18 @@
 'use client';
 
-import { CalendarDays, LogIn, LogOut, Settings, UserRound } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type MutableRefObject } from 'react';
-import styles from './FloatingAccountMenu.module.css';
+import { CalendarDays, LogOut, Settings } from 'lucide-react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type MutableRefObject } from 'react';
+import styles from './HeaderAccountMenu.module.css';
 
 const ACCOUNT_SETTINGS_PATH = '/configuracoes?tab=dados';
 const CUSTOMER_ACCESS_PATH = '/acesso';
 const RESERVATIONS_PATH = '/lista-de-reservas';
 const SESSION_ENDPOINT = '/api/customer-auth/session';
 const SIGN_OUT_ENDPOINT = '/api/customer-auth/sign-out';
+const BASE_BLOCKING_OVERLAY_SELECTOR = '.modal-overlay.active, .menu-modal-overlay.active, .lightbox.active';
+const DESKTOP_BLOCKING_OVERLAY_SELECTOR = `${BASE_BLOCKING_OVERLAY_SELECTOR}, #mobileNav.open, #mobileOverlay.visible`;
+
+export type HeaderAccountMenuVariant = 'desktop' | 'mobile';
 
 type CustomerSessionState =
   | { status: 'loading' }
@@ -69,10 +73,10 @@ async function requestCustomerSignOut(): Promise<void> {
   }
 }
 
-function hasBlockingOverlay(): boolean {
-  return Boolean(document.querySelector(
-    '.modal-overlay.active, .menu-modal-overlay.active, .lightbox.active, #mobileNav.open, #mobileOverlay.visible',
-  ));
+function hasBlockingOverlay(variant: HeaderAccountMenuVariant): boolean {
+  // The mobile instance lives inside #mobileNav, so that overlay must not block it.
+  const selector = variant === 'desktop' ? DESKTOP_BLOCKING_OVERLAY_SELECTOR : BASE_BLOCKING_OVERLAY_SELECTOR;
+  return Boolean(document.querySelector(selector));
 }
 
 function focusPanelOnKeyboardOpen(
@@ -113,6 +117,7 @@ function focusKeyboardPanel(
 
 function AccountMenuContents({
   session,
+  actionClassName,
   isSigningOut,
   signOutFailed,
   onRetry,
@@ -120,6 +125,7 @@ function AccountMenuContents({
   onNavigate,
 }: {
   session: CustomerSessionState;
+  actionClassName: string;
   isSigningOut: boolean;
   signOutFailed: boolean;
   onRetry: () => void;
@@ -135,17 +141,17 @@ function AccountMenuContents({
       return (
         <div className={styles.feedback}>
           <p className={styles.status} role="status" aria-live="polite">Não foi possível verificar seu acesso.</p>
-          <button type="button" className={styles.action} onClick={onRetry}>Tentar novamente</button>
+          <button type="button" className={actionClassName} onClick={onRetry}>Tentar novamente</button>
         </div>
       );
     case 'authenticated':
       return (
         <>
-          <a className={styles.action} href={ACCOUNT_SETTINGS_PATH} onClick={onNavigate}>
+          <a className={actionClassName} href={ACCOUNT_SETTINGS_PATH} onClick={onNavigate}>
             <Settings aria-hidden="true" size={18} />
             <span>Configurações da conta</span>
           </a>
-          <a className={styles.action} href={RESERVATIONS_PATH} onClick={onNavigate}>
+          <a className={actionClassName} href={RESERVATIONS_PATH} onClick={onNavigate}>
             <CalendarDays aria-hidden="true" size={18} />
             <span>Reservas</span>
           </a>
@@ -153,28 +159,33 @@ function AccountMenuContents({
           {signOutFailed && (
             <p className={styles.error} role="alert">Não foi possível sair. Tente novamente.</p>
           )}
-          <button type="button" className={styles.action} onClick={onSignOut}>
+          <button type="button" className={actionClassName} onClick={onSignOut}>
             <LogOut aria-hidden="true" size={18} />
             <span>Sair</span>
           </button>
         </>
       );
     case 'anonymous':
-      return (
-        <a className={styles.action} href={CUSTOMER_ACCESS_PATH} onClick={onNavigate}>
-          <LogIn aria-hidden="true" size={18} />
-          <span>Login/cadastro</span>
-        </a>
-      );
+      return null;
   }
 }
 
-export function FloatingAccountMenu() {
+/**
+ * Item "Conta" / "Login/Cadastro" da navbar.
+ * - Visitante: link direto para /acesso.
+ * - Cliente logado: botão "Conta" que abre um pequeno menu com as ações da conta.
+ * `desktop` renderiza o dropdown flutuante abaixo do item; `mobile` renderiza o
+ * mesmo conteúdo em linha dentro do menu mobile.
+ */
+export function HeaderAccountMenu({ variant }: { variant: HeaderAccountMenuVariant }) {
   const [isOpen, setIsOpen] = useState(false);
   const [session, setSession] = useState<CustomerSessionState>({ status: 'loading' });
+  const [hasSessionResult, setHasSessionResult] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
+  const panelId = useId();
+  const isMobile = variant === 'mobile';
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -189,6 +200,7 @@ export function FloatingAccountMenu() {
 
   const setSessionState = useCallback((next: CustomerSessionState) => {
     setSession(next);
+    if (next.status !== 'loading') setHasSessionResult(true);
   }, []);
 
   const setOpenState = useCallback((next: boolean) => {
@@ -272,7 +284,7 @@ export function FloatingAccountMenu() {
 
   useEffect(() => {
     const syncBlockingState = () => {
-      const blocked = hasBlockingOverlay();
+      const blocked = hasBlockingOverlay(variant);
       setIsBlocked(blocked);
       if (blocked && isOpenRef.current) {
         if (rootRef.current?.contains(document.activeElement)) {
@@ -291,7 +303,7 @@ export function FloatingAccountMenu() {
     });
 
     return () => observer.disconnect();
-  }, [closeMenu]);
+  }, [closeMenu, variant]);
 
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
@@ -385,10 +397,26 @@ export function FloatingAccountMenu() {
     void checkCustomerSession();
   };
 
+  // Antes da primeira resposta da sessão não sabemos o rótulo certo.
+  // No desktop mantemos um espaço invisível do mesmo tamanho para não deslocar a navbar.
+  if (!hasSessionResult) {
+    return isMobile ? null : (
+      <span className={`nav-link ${styles.placeholder}`} aria-hidden="true">Conta</span>
+    );
+  }
+
+  if (session.status === 'anonymous') {
+    return isMobile ? (
+      <a className="mobile-nav-link" href={CUSTOMER_ACCESS_PATH}>Login/Cadastro</a>
+    ) : (
+      <a className="nav-link" href={CUSTOMER_ACCESS_PATH}>Login/Cadastro</a>
+    );
+  }
+
   return (
     <div
       ref={rootRef}
-      className={styles.root}
+      className={isMobile ? styles.mobileRoot : styles.root}
       data-account-menu-root
       aria-hidden={isBlocked ? 'true' : undefined}
       inert={isBlocked}
@@ -396,22 +424,21 @@ export function FloatingAccountMenu() {
       <button
         ref={buttonRef}
         type="button"
-        className={styles.trigger}
-        aria-label="Minha conta"
+        className={isMobile ? styles.mobileTrigger : `nav-link ${styles.trigger}`}
         aria-expanded={isOpen}
-        aria-controls="floating-account-menu-panel"
+        aria-controls={panelId}
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') keyboardActivationRef.current = true;
         }}
         onClick={handleAccountButtonClick}
       >
-        <UserRound aria-hidden="true" size={24} strokeWidth={1.7} />
+        Conta
       </button>
 
       <nav
         ref={panelRef}
-        id="floating-account-menu-panel"
-        className={`${styles.panel} ${isOpen ? styles.panelOpen : ''}`}
+        id={panelId}
+        className={`${isMobile ? styles.mobilePanel : styles.panel} ${isOpen ? styles.panelOpen : ''}`}
         aria-label="Navegação da conta"
         aria-hidden={!isOpen}
         inert={!isOpen}
@@ -419,6 +446,7 @@ export function FloatingAccountMenu() {
       >
         <AccountMenuContents
           session={session}
+          actionClassName={isMobile ? styles.mobileAction : styles.action}
           isSigningOut={isSigningOut}
           signOutFailed={signOutFailed}
           onRetry={handleRetrySession}

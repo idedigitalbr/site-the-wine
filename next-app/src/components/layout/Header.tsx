@@ -1,4 +1,5 @@
 import { Menu, X } from 'lucide-react';
+import { HeaderAccountMenu } from '@/components/account/HeaderAccountMenu';
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '@/components/icons/SocialIcons';
 import { MobileNavigation } from '@/components/layout/MobileNavigation';
 import { navigation } from '@/config/navigation';
@@ -17,6 +18,7 @@ export function Header() {
             {navigation.map((item) => (
               <li key={item.href}><a href={item.href} className="nav-link">{item.label}</a></li>
             ))}
+            <li><HeaderAccountMenu variant="desktop" /></li>
           </ul>
 
           <div className="header-right-side">

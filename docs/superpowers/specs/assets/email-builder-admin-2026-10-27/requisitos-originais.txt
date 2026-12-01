@@ -1,0 +1,748 @@
+Quero refazer a área de **Notificações EMAIL** da página de Notificações do projeto.
+
+## REFERÊNCIA VISUAL PRINCIPAL
+
+Estou enviando junto com esta solicitação uma **imagem de referência da tela desejada**.
+
+USE ESSA IMAGEM COMO A PRINCIPAL REFERÊNCIA VISUAL PARA A IMPLEMENTAÇÃO.
+
+A implementação deve reproduzir o mais fielmente possível:
+
+- estrutura geral;
+- organização dos elementos;
+- hierarquia visual;
+- distribuição das colunas;
+- espaçamentos;
+- proporções;
+- posicionamento dos botões;
+- cards;
+- campos;
+- editor;
+- painel de variáveis;
+- preview do e-mail;
+- cores;
+- bordas;
+- tipografia;
+- comportamento visual da página.
+
+Não precisa ser uma reprodução pixel-perfect caso isso entre em conflito com componentes e padrões existentes no projeto, mas visualmente deve ficar claramente baseada na imagem fornecida.
+
+---
+
+# IMPORTANTE: ESSA TELA NÃO É UM MODAL
+
+Não implemente essa interface como:
+
+- modal;
+- drawer;
+- página flutuante;
+- popup;
+- página separada que remova a navegação de Notificações.
+
+Ela deve ficar DIRETAMENTE DENTRO DA ABA:
+
+**Notificações EMAIL**
+
+da página existente de:
+
+**Notificações**
+
+A estrutura superior existente deve permanecer.
+
+A página atualmente possui quatro abas:
+
+- Notificações EMAIL
+- Notificações WhatsApp
+- Templates
+- Configurações
+
+A nova interface deve substituir o conteúdo atual da aba **Notificações EMAIL**, mantendo as outras três abas funcionando normalmente.
+
+A aba **Notificações EMAIL** deve continuar aparecendo como selecionada quando esse editor estiver aberto.
+
+---
+
+# ESTRUTURA EXISTENTE QUE DEVE SER PRESERVADA
+
+Preservar:
+
+- sidebar lateral existente;
+- cabeçalho da página "Notificações";
+- texto de apoio abaixo do título;
+- menu com as quatro abas;
+- largura e alinhamento geral do conteúdo;
+- identidade visual atual;
+- responsividade do layout administrativo.
+
+Não alterar a estrutura global da aplicação sem necessidade.
+
+Não remover nem redesenhar:
+
+- Notificações WhatsApp;
+- Templates;
+- Configurações.
+
+O foco desta tarefa é exclusivamente o conteúdo interno da aba:
+
+**Notificações EMAIL**
+
+---
+
+# OBJETIVO DA NOVA ABA
+
+Transformar a aba Notificações EMAIL em um **construtor visual de mensagens de e-mail**.
+
+Um funcionário deve conseguir montar uma mensagem sem precisar escrever HTML.
+
+O usuário deve conseguir:
+
+- escrever textos;
+- formatar textos;
+- inserir imagens;
+- inserir botões;
+- inserir variáveis dinâmicas;
+- reorganizar os elementos;
+- visualizar o resultado;
+- carregar um template;
+- salvar como template;
+- enviar um e-mail de teste;
+- enviar a notificação.
+
+---
+
+# ESTRUTURA VISUAL
+
+Seguir a imagem fornecida.
+
+A área principal deve possuir aproximadamente esta organização:
+
+## Parte superior
+
+Mostrar:
+
+**Criar notificação por e-mail**
+
+Texto auxiliar:
+
+"Crie e personalize a mensagem que será enviada aos clientes."
+
+No lado direito:
+
+- Usar template
+- Salvar como template
+
+Abaixo:
+
+- Nome interno da mensagem
+- Assunto
+- controle para inserir variável
+
+---
+
+# CAMPO: NOME INTERNO DA MENSAGEM
+
+Campo para organização administrativa.
+
+Exemplo:
+
+`Confirmação de reserva`
+
+Esse valor não precisa aparecer para o destinatário.
+
+---
+
+# CAMPO: ASSUNTO
+
+Campo obrigatório.
+
+Exemplo:
+
+`Sua reserva está confirmada — {{reservation_code}}`
+
+O assunto deve aceitar as mesmas variáveis utilizadas no conteúdo.
+
+Adicionar o botão de inserir variável próximo ao campo, como mostrado na referência.
+
+---
+
+# CONTEÚDO PRINCIPAL
+
+Abaixo dos campos superiores, utilizar a organização mostrada na imagem.
+
+A estrutura visual possui três áreas principais:
+
+## COLUNA ESQUERDA
+
+Ferramentas para adicionar elementos e lista de variáveis.
+
+## COLUNA CENTRAL
+
+Editor visual do e-mail.
+
+## COLUNA DIREITA
+
+Pré-visualização do e-mail.
+
+Em telas menores, reorganizar essas áreas verticalmente de maneira utilizável.
+
+---
+
+# COLUNA ESQUERDA — ADICIONAR BLOCO
+
+Criar uma seção:
+
+**Adicionar bloco**
+
+Disponibilizar:
+
+- Texto
+- Imagem
+- Botão
+- Separador
+- Espaçamento
+
+Utilizar ícones simples seguindo o padrão visual existente.
+
+Ao clicar em um desses elementos, adicionar o bloco correspondente ao conteúdo do e-mail.
+
+---
+
+# VARIÁVEIS DISPONÍVEIS
+
+Abaixo da área de adicionar blocos, criar:
+
+**Variáveis disponíveis**
+
+Mostrar as seguintes variáveis:
+
+`{{customer_name}}`
+Nome do cliente
+
+`{{reservation_code}}`
+Código da reserva
+
+`{{reservation_date}}`
+Data da reserva
+
+`{{reservation_time}}`
+Horário da reserva
+
+`{{guest_count}}`
+Quantidade de pessoas
+
+`{{private_link}}`
+Link privado da reserva
+
+A apresentação visual deve seguir a imagem enviada:
+
+- variável destacada;
+- descrição menor abaixo;
+- elemento clicável.
+
+Ao clicar, inserir a variável na posição atual do cursor, sempre que possível.
+
+---
+
+# REGRA DAS VARIÁVEIS
+
+As variáveis devem continuar sendo armazenadas literalmente como:
+
+`{{customer_name}}`
+
+e não como o valor real.
+
+O backend fará a substituição durante o envio.
+
+Centralize as variáveis suportadas em uma única definição.
+
+Não espalhe essas strings manualmente por vários componentes.
+
+Somente essas variáveis devem ser aceitas inicialmente:
+
+`{{customer_name}}`
+`{{reservation_code}}`
+`{{reservation_date}}`
+`{{reservation_time}}`
+`{{guest_count}}`
+`{{private_link}}`
+
+Variáveis desconhecidas devem ser rejeitadas ou sinalizadas.
+
+---
+
+# COLUNA CENTRAL — CONTEÚDO DO E-MAIL
+
+Criar a seção:
+
+**Conteúdo do e-mail**
+
+O conteúdo deve ser baseado em blocos independentes.
+
+Cada bloco deve aparecer em um pequeno card, conforme a imagem de referência.
+
+Os blocos devem poder ser reorganizados.
+
+Adicionar controles no cabeçalho de cada bloco para:
+
+- mover para cima;
+- mover para baixo;
+- duplicar;
+- excluir.
+
+Se for simples e compatível com a stack atual, também permitir drag and drop.
+
+Não é obrigatório implementar drag and drop caso isso gere complexidade desnecessária.
+
+---
+
+# BLOCO DE TEXTO
+
+O bloco de texto deve possuir um pequeno editor rich text.
+
+Permitir pelo menos:
+
+- parágrafo;
+- títulos simples;
+- negrito;
+- itálico;
+- sublinhado;
+- alinhamento;
+- listas;
+- links.
+
+Adicionar também:
+
+**Inserir variável**
+
+dentro da toolbar.
+
+Não transformar o editor em um processador de texto complexo.
+
+O foco é edição de e-mails.
+
+---
+
+# BLOCO DE IMAGEM
+
+O usuário deve conseguir inserir imagens em qualquer posição.
+
+Exemplos:
+
+Imagem
+
+Texto
+
+Botão
+
+Texto
+
+Imagem
+
+ou:
+
+Texto
+
+Imagem
+
+Texto
+
+A imagem não deve ficar restrita ao topo.
+
+Permitir:
+
+- upload;
+- preview;
+- substituir;
+- remover;
+- texto ALT.
+
+Não armazenar a imagem em base64 caso já exista storage no projeto.
+
+Utilizar o sistema de upload/storage já existente.
+
+Guardar apenas a referência necessária.
+
+---
+
+# BLOCO DE BOTÃO
+
+O bloco de botão deve possuir:
+
+### Texto do botão
+
+Exemplo:
+
+`Ver minha reserva`
+
+### Link do botão
+
+Exemplo:
+
+`{{private_link}}`
+
+O link deve aceitar:
+
+- URLs;
+- variáveis.
+
+O botão enviado no e-mail deve seguir a identidade visual do The Wine Experience.
+
+Não permitir customização irrestrita de cores.
+
+---
+
+# BLOCO SEPARADOR
+
+Criar um separador horizontal simples.
+
+Utilizar visual discreto, seguindo a identidade do e-mail.
+
+---
+
+# BLOCO ESPAÇAMENTO
+
+Permitir adicionar espaço vertical entre os elementos.
+
+Não é necessário oferecer dezenas de opções.
+
+Uma implementação simples com tamanhos predefinidos é suficiente.
+
+---
+
+# PREVIEW DO E-MAIL
+
+A coluna direita deve seguir diretamente a imagem fornecida.
+
+Criar:
+
+**Prévia do e-mail**
+
+O preview deve atualizar conforme o usuário edita.
+
+Adicionar controles para visualizar:
+
+- desktop;
+- mobile.
+
+A prévia deve representar o máximo possível o e-mail realmente enviado.
+
+---
+
+# VALORES DE EXEMPLO NO PREVIEW
+
+No preview, substituir temporariamente as variáveis por valores fictícios.
+
+Por exemplo:
+
+`{{customer_name}}`
+→ João
+
+`{{reservation_code}}`
+→ TW-DEMO-2026
+
+`{{reservation_date}}`
+→ 30/10/2026
+
+`{{reservation_time}}`
+→ 20:00
+
+`{{guest_count}}`
+→ 4
+
+`{{private_link}}`
+→ URL fictícia para preview
+
+IMPORTANTE:
+
+Essa substituição acontece SOMENTE no preview.
+
+O conteúdo salvo deve continuar contendo as variáveis originais.
+
+---
+
+# IDENTIDADE DO E-MAIL
+
+O preview da imagem fornecida mostra a identidade visual esperada.
+
+Manter algo coerente com o projeto:
+
+- logo do The Wine Experience;
+- fundo claro;
+- elementos em tons vinho;
+- tons dourados;
+- imagem relacionada ao restaurante;
+- botão vinho;
+- tipografia elegante;
+- footer simples.
+
+Se o projeto já possuir um template-base de e-mail, reutilizá-lo.
+
+Não duplicar layouts existentes sem necessidade.
+
+---
+
+# USAR TEMPLATE
+
+Criar o botão:
+
+**Usar template**
+
+como mostrado na referência.
+
+Ao clicar, permitir selecionar um template previamente salvo.
+
+Pode utilizar:
+
+- modal;
+- drawer;
+- popover;
+
+somente para a seleção do template.
+
+O editor em si NÃO deve virar modal.
+
+Ao selecionar um template, preencher:
+
+- nome;
+- assunto;
+- blocos;
+- textos;
+- imagens;
+- botões;
+- variáveis.
+
+Depois disso o usuário pode editar normalmente.
+
+Usar um template NÃO deve alterar o template original.
+
+---
+
+# SALVAR COMO TEMPLATE
+
+Criar:
+
+**Salvar como template**
+
+Salvar:
+
+- nome;
+- assunto;
+- estrutura de blocos;
+- configurações dos blocos;
+- imagens;
+- botões;
+- conteúdo.
+
+Não salvar apenas HTML se isso impedir que o template seja editado novamente pelo editor.
+
+Preferencialmente salvar uma estrutura serializada dos blocos.
+
+Por exemplo conceitualmente:
+
+[
+  {
+    "type": "image"
+  },
+  {
+    "type": "text"
+  },
+  {
+    "type": "button"
+  }
+]
+
+Isso é apenas uma referência conceitual.
+
+Adapte ao padrão atual do projeto.
+
+---
+
+# ENVIAR TESTE
+
+Na parte inferior esquerda, conforme a imagem, criar:
+
+**Enviar teste**
+
+Ao clicar:
+
+- solicitar um e-mail;
+- validar o endereço;
+- enviar o conteúdo atual como teste.
+
+Reutilizar o sistema existente de envio de e-mails.
+
+Não duplicar serviço de envio caso já exista um.
+
+---
+
+# AÇÕES INFERIORES
+
+Seguindo a referência, manter no rodapé da área:
+
+- Cancelar
+- Enviar notificação
+
+O botão:
+
+**Enviar notificação**
+
+deve ser a ação principal.
+
+Antes de enviar, validar:
+
+- assunto;
+- conteúdo;
+- links;
+- uploads pendentes;
+- variáveis desconhecidas.
+
+Mostrar confirmação antes do envio definitivo.
+
+---
+
+# HTML E SEGURANÇA
+
+O HTML final do e-mail deve ser sanitizado.
+
+Não permitir:
+
+- scripts;
+- JavaScript em URLs;
+- atributos HTML perigosos;
+- HTML arbitrário não permitido pelo editor.
+
+Validar links.
+
+Permitir apenas a formatação necessária para e-mail.
+
+---
+
+# RESPONSIVIDADE
+
+A imagem fornecida representa a versão desktop.
+
+A implementação também precisa funcionar em resoluções menores.
+
+No desktop:
+
+- manter editor e preview lado a lado.
+
+Em telas menores:
+
+- permitir empilhar as áreas;
+- preservar facilidade de edição;
+- evitar overflow horizontal desnecessário.
+
+O e-mail gerado também precisa ser responsivo.
+
+---
+
+# ESTADOS DE INTERFACE
+
+Implementar estados adequados para:
+
+- carregando;
+- salvando;
+- template salvo;
+- upload de imagem;
+- erro no upload;
+- enviando teste;
+- teste enviado;
+- enviando notificação;
+- notificação enviada;
+- erro no envio.
+
+---
+
+# BACKEND E PERSISTÊNCIA
+
+Antes de implementar, analise o projeto atual para descobrir:
+
+- serviço de envio de e-mail;
+- API de notificações;
+- templates existentes;
+- armazenamento de imagens;
+- dados de reservas;
+- dados de clientes;
+- estrutura de banco;
+- componentes compartilhados.
+
+Reutilize tudo que já existir.
+
+Não crie estruturas duplicadas.
+
+Se for necessário criar persistência de templates, considerar pelo menos:
+
+- id;
+- nome;
+- assunto;
+- conteúdo estruturado;
+- created_at;
+- updated_at.
+
+Utilizar os padrões atuais do projeto.
+
+---
+
+# IMPORTANTE SOBRE A IMPLEMENTAÇÃO
+
+ANTES DE CODIFICAR:
+
+1. Analise a página atual `/admin/notificacoes`.
+2. Identifique como as quatro abas funcionam.
+3. Identifique o componente atual da aba Notificações EMAIL.
+4. Identifique os estilos compartilhados.
+5. Identifique o sistema atual de envio de e-mails.
+6. Identifique templates existentes.
+7. Analise a imagem fornecida.
+8. Só depois implemente.
+
+---
+
+# NÃO FAZER
+
+Não:
+
+- criar uma página completamente desconectada da área Notificações;
+- remover as quatro abas;
+- transformar o editor inteiro em modal;
+- remover a sidebar;
+- criar uma nova identidade visual;
+- alterar Notificações WhatsApp;
+- alterar Templates sem necessidade;
+- alterar Configurações sem necessidade;
+- usar dados mockados permanentemente se APIs reais já existirem;
+- duplicar serviços;
+- alterar componentes globais sem necessidade.
+
+---
+
+# RESULTADO ESPERADO
+
+Ao entrar em:
+
+`/admin/notificacoes`
+
+e selecionar:
+
+**Notificações EMAIL**
+
+devo visualizar diretamente o construtor mostrado na imagem fornecida.
+
+No topo da página ainda devem existir:
+
+**COMUNICAÇÃO**
+
+**Notificações**
+
+"Gerencie as notificações, os templates e as configurações de comunicação."
+
+E as quatro abas:
+
+**Notificações EMAIL | Notificações WhatsApp | Templates | Configurações**
+
+Abaixo delas deve aparecer o editor completo mostrado na referência.
+
+A interface deve parecer parte natural do painel já existente, e não uma nova aplicação inserida dentro dele.
+
+Utilize a imagem anexada como principal referência para chegar nesse resultado.

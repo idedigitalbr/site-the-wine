@@ -26,20 +26,19 @@ export async function cancelPublicReservation(secureToken: string): Promise<Port
   const tokenHash = hashSecureToken(secureToken);
   const contact = await reservationRepository.findNotificationContactByConfirmationTokenHash(tokenHash);
   const reservation = await cancelPortalReservation(tokenHash, { reservations: reservationRepository });
-  if (contact?.email) {
-    try {
-      await queueReservationNotification({
-        email: contact.email,
-        template: 'reservation_cancellation',
-        publicCode: reservation.publicCode,
-        reservationDate: reservation.reservationDate,
-        startTime: reservation.startTime,
-        endTime: reservation.endTime,
-        guestCount: reservation.guestCount,
-      });
-    } catch (error) {
-      console.error('Reservation cancellation notification could not be queued', error);
-    }
+  try {
+    await queueReservationNotification({
+      reservationId: reservation.id,
+      email: contact?.email ?? '',
+      template: 'reservation_cancellation',
+      publicCode: reservation.publicCode,
+      reservationDate: reservation.reservationDate,
+      startTime: reservation.startTime,
+      endTime: reservation.endTime,
+      guestCount: reservation.guestCount,
+    });
+  } catch (error) {
+    console.error('Reservation cancellation notification could not be queued', error);
   }
   return reservation;
 }

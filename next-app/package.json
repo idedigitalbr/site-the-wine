@@ -33,6 +33,7 @@
     "browser:install": "playwright install chromium",
     "db:migrate:local": "node scripts/migrate-local.mjs",
     "db:seed:restaurant:local": "node scripts/seed-local-restaurant.mjs",
+    "db:seed:customer-accounts:local": "node scripts/seed-local-customer-accounts.mjs",
     "jobs:reminders": "node scripts/run-reminders.mjs"
   },
   "dependencies": {

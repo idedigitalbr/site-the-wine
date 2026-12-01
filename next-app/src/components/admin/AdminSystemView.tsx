@@ -16,8 +16,9 @@ import {
 import Image from 'next/image';
 import { useState, type FormEvent } from 'react';
 import type { AdminSystem, SystemEmailTemplate, SystemSmtpSettings } from '@/modules/system/application/ports';
+import { WhatsAppIcon } from '@/components/icons/SocialIcons';
 
-type SystemTab = 'smtp' | 'templates' | 'reservations';
+type SystemTab = 'smtp' | 'reservations';
 type TemplateDraft = Pick<SystemEmailTemplate, 'subject' | 'body' | 'active'>;
 
 const securityLabels = {
@@ -88,7 +89,7 @@ function SmtpFeedback({ message, error }: { message: string; error: string }) {
   return <>{message && <p role="status" className="flex items-center gap-2 text-sm text-status-success"><Check aria-hidden="true" size={16} />{message}</p>}{error && <p role="alert" className="text-sm text-status-danger">{error}</p>}</>;
 }
 
-function SmtpPanel({ smtp, onSaved }: { smtp: SystemSmtpSettings; onSaved: () => Promise<void> }) {
+export function SmtpPanel({ smtp, onSaved }: { smtp: SystemSmtpSettings; onSaved: () => Promise<void> }) {
   const [isSaving, setIsSaving] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
   const [testEmail, setTestEmail] = useState('');
@@ -245,7 +246,7 @@ function TemplateWorkspace({ selected, save, restore, isSaving, message, error, 
   return <div>{selected ? <TemplateEditor key={selected.id} template={selected} onSaved={save} onCancel={onCancel} onRestore={restore} isSaving={isSaving} /> : <div className="rounded-[var(--radius-md)] border border-dashed border-border p-12 text-center text-sm text-muted">Selecione um template para começar.</div>}{message && <p role="status" className="mt-4 flex items-center gap-2 text-sm text-status-success"><Check aria-hidden="true" size={16} />{message}</p>}{error && <p role="alert" className="mt-4 text-sm text-status-danger">{error}</p>}</div>;
 }
 
-function TemplatesPanel({ templates, onSaved }: { templates: SystemEmailTemplate[]; onSaved: () => Promise<void> }) {
+export function TemplatesPanel({ templates, onSaved }: { templates: SystemEmailTemplate[]; onSaved: () => Promise<void> }) {
   const [selectedId, setSelectedId] = useState<number | null>(templates[0]?.id ?? null);
   const selected = templates.find((template) => template.id === selectedId) ?? templates[0];
   const { isSaving, message, error, save, restore } = useTemplateActions(selected, onSaved);
@@ -407,9 +408,8 @@ function ReservationChannelPanel({ enabled, reservationWhatsappNumber, onSaved, 
 export function AdminSystemView({ initialSystem }: { initialSystem: AdminSystem }) {
   const [system, setSystem] = useState(initialSystem);
   const [activeTab, setActiveTab] = useState<SystemTab>('smtp');
-
-  const refresh = async () => {
-    const response = await fetch('/api/admin/system');
+  const refreshSystem = async () => {
+    const response = await fetch('/api/admin/system', { cache: 'no-store' });
     if (response.ok) setSystem(await response.json() as AdminSystem);
   };
 
@@ -418,18 +418,14 @@ export function AdminSystemView({ initialSystem }: { initialSystem: AdminSystem 
       <header>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Sistema</p>
         <h1 className="mt-2 font-display text-4xl text-foreground">Configurações do sistema</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">Organize as comunicações automáticas, os modelos de e-mail e o canal de reservas.</p>
+        <p className="mt-2 max-w-2xl text-sm text-muted">Configure o canal público de reservas, o número comercial de atendimento e o envio de e-mails.</p>
       </header>
-      <section className="mt-6 flex items-start gap-3 rounded-[var(--radius-md)] border border-primary/30 bg-primary/5 p-4 text-sm text-foreground">
-        <Info aria-hidden="true" className="mt-0.5 shrink-0 text-primary" size={18} />
-        <p><strong>Modo demonstrativo.</strong> O SMTP e os templates estão prontos para configuração, mas nenhum e-mail real será enviado nesta etapa. O botão de teste apenas registra uma simulação.</p>
-      </section>
       <div className="mt-8 flex flex-wrap gap-2 border-b border-border" role="tablist" aria-label="Configurações do sistema">
-        <button type="button" role="tab" aria-selected={activeTab === 'smtp'} onClick={() => setActiveTab('smtp')} className={`border-b-2 px-3 py-3 text-sm font-semibold ${activeTab === 'smtp' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground'}`}><Server aria-hidden="true" className="mr-2 inline" size={16} />SMTP</button>
-        <button type="button" role="tab" aria-selected={activeTab === 'templates'} onClick={() => setActiveTab('templates')} className={`border-b-2 px-3 py-3 text-sm font-semibold ${activeTab === 'templates' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground'}`}><FileText aria-hidden="true" className="mr-2 inline" size={16} />Templates de e-mail <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs">{system.templates.length}</span></button>
-        <button type="button" role="tab" aria-selected={activeTab === 'reservations'} onClick={() => setActiveTab('reservations')} className={`border-b-2 px-3 py-3 text-sm font-semibold ${activeTab === 'reservations' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground'}`}><Server aria-hidden="true" className="mr-2 inline" size={16} />Reservas</button>
+        <button id="system-tab-smtp" type="button" role="tab" aria-selected={activeTab === 'smtp'} aria-controls="system-panel-smtp" onClick={() => setActiveTab('smtp')} className={`border-b-2 px-3 py-3 text-sm font-semibold ${activeTab === 'smtp' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground'}`}><Server aria-hidden="true" className="mr-2 inline-block h-4 w-4 align-[-0.125em]" />SMTP</button>
+        <button id="system-tab-reservations" type="button" role="tab" aria-selected={activeTab === 'reservations'} aria-controls="system-panel-reservations" onClick={() => setActiveTab('reservations')} className={`border-b-2 px-3 py-3 text-sm font-semibold ${activeTab === 'reservations' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground'}`}><WhatsAppIcon aria-hidden="true" width={16} height={16} className="mr-2 inline-block align-[-0.125em]" />Reservas via WhatsApp</button>
       </div>
-      {activeTab === 'smtp' ? <SmtpPanel smtp={system.smtp} onSaved={refresh} /> : activeTab === 'templates' ? <TemplatesPanel templates={system.templates} onSaved={refresh} /> : <ReservationChannelPanel enabled={system.publicReservationEnabled} reservationWhatsappNumber={system.reservationWhatsappNumber} onSaved={(enabled) => setSystem((current) => ({ ...current, publicReservationEnabled: enabled }))} onWhatsappNumberSaved={(number) => setSystem((current) => ({ ...current, reservationWhatsappNumber: number }))} />}
+      <div id="system-panel-smtp" role="tabpanel" aria-labelledby="system-tab-smtp" hidden={activeTab !== 'smtp'}><SmtpPanel smtp={system.smtp} onSaved={refreshSystem} /></div>
+      <div id="system-panel-reservations" role="tabpanel" aria-labelledby="system-tab-reservations" hidden={activeTab !== 'reservations'}><ReservationChannelPanel enabled={system.publicReservationEnabled} reservationWhatsappNumber={system.reservationWhatsappNumber} onSaved={(enabled) => setSystem((current) => ({ ...current, publicReservationEnabled: enabled }))} onWhatsappNumberSaved={(number) => setSystem((current) => ({ ...current, reservationWhatsappNumber: number }))} /></div>
     </div>
   );
 }

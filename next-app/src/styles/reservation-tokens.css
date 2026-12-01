@@ -71,3 +71,146 @@
   --sidebar-muted: rgba(255, 255, 255, 0.68);
   --sidebar-accent: #D3B97B;
 }
+
+/*
+ * Admin navigation rail.
+ * The 72px rail remains in the layout while the full 256px navigation floats
+ * above the content on hover, so expanding it never moves the page and
+ * clicking a destination does not leave the rail expanded after the pointer exits.
+ */
+.admin-sidebar-logo-collapsed {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .admin-sidebar-spacer {
+    width: 4.5rem;
+  }
+
+  .admin-sidebar {
+    width: 4.5rem;
+    transition: width 200ms ease, box-shadow 200ms ease;
+  }
+
+  .admin-sidebar:hover {
+    width: 16rem;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.32);
+  }
+
+  .admin-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+
+  .reservation-admin-theme:has(.admin-sidebar:hover) .admin-sidebar-backdrop {
+    opacity: 1;
+  }
+
+  .admin-sidebar-brand {
+    min-height: 6rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+
+  .admin-sidebar-brand-link {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .admin-sidebar-logo-expanded {
+    display: none;
+  }
+
+  .admin-sidebar-logo-collapsed {
+    display: block;
+  }
+
+  .admin-sidebar:hover .admin-sidebar-brand {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .admin-sidebar:hover .admin-sidebar-brand-link {
+    justify-content: flex-start;
+  }
+
+  .admin-sidebar:hover .admin-sidebar-logo-expanded {
+    display: block;
+  }
+
+  .admin-sidebar:hover .admin-sidebar-logo-collapsed {
+    display: none;
+  }
+
+  .admin-sidebar-label {
+    display: block;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    transition: max-width 160ms ease, opacity 120ms ease;
+  }
+
+  .admin-sidebar:hover .admin-sidebar-label {
+    max-width: 13rem;
+    opacity: 1;
+  }
+
+  .admin-sidebar-link {
+    justify-content: center;
+    min-height: 2.5rem;
+  }
+
+  .admin-sidebar-nav-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  .admin-sidebar-footer-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+  }
+
+  .admin-sidebar:hover .admin-sidebar-link {
+    justify-content: flex-start;
+  }
+
+  .admin-sidebar nav {
+    scrollbar-width: none;
+  }
+
+  .admin-sidebar:hover nav {
+    scrollbar-width: thin;
+  }
+
+  .admin-sidebar > .mt-auto {
+    padding: 1rem 0.75rem;
+  }
+
+  .admin-sidebar > .mt-auto > button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .admin-sidebar:hover > .mt-auto > button {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar,
+  .admin-sidebar-backdrop,
+  .admin-sidebar-label {
+    transition: none;
+  }
+}

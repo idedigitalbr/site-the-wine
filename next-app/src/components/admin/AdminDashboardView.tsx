@@ -553,6 +553,9 @@ export function AdminDashboardView({ initialDashboard }: Props) {
     <div className="mx-auto max-w-[1480px] px-5 py-7 sm:px-8 lg:px-10 lg:py-9">
       <header className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
         <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+            Operação
+          </p>
           <h1 className="font-display text-[42px] leading-none text-foreground sm:text-5xl">
             Central de operações
           </h1>

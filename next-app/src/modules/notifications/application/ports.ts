@@ -31,7 +31,7 @@ export type NotificationOutboxEntry = {
 
 export interface NotificationRepository {
   enqueue(input: EnqueueNotificationInput): Promise<number>;
-  list(limit: number): Promise<NotificationOutboxEntry[]>;
+  list(limit: number, channel?: Extract<NotificationChannel, 'email' | 'whatsapp'>): Promise<NotificationOutboxEntry[]>;
   get(id: number): Promise<NotificationOutboxEntry | null>;
   markProcessing(id: number): Promise<boolean>;
   markSent(id: number): Promise<void>;
@@ -45,7 +45,8 @@ export type ReminderReservationCandidate = {
   startTime: string;
   endTime: string;
   guestCount: number;
-  email: string;
+  email: string | null;
+  whatsappRecipient: string | null;
 };
 
 export interface ReservationReminderRepository {
@@ -60,4 +61,14 @@ export type EmailNotification = {
 
 export interface EmailProvider {
   send(notification: EmailNotification): Promise<void>;
+}
+
+export type WhatsAppNotification = {
+  recipient: string;
+  template: NotificationTemplate;
+  payload: NotificationPayload;
+};
+
+export interface WhatsAppProvider {
+  send(notification: WhatsAppNotification): Promise<void>;
 }

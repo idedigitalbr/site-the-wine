@@ -127,6 +127,7 @@ async function submitAutomaticPublicReservation(
 async function queuePendingPaymentNotification(email: string, result: { reservationId: number; publicCode: string }, input: { date: string; time: string; duration: number; guests: number }): Promise<void> {
   try {
     await queueReservationNotification({
+      reservationId: result.reservationId,
       email,
       template: 'reservation_payment_pending',
       publicCode: result.publicCode,

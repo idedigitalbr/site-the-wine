@@ -7,7 +7,7 @@ export const notificationTemplates = [
   'reservation_reminder_24h',
   'reservation_reminder_3h',
   'reservation_cancellation',
-  'waitlist_available',
+  'manual_email',
 ] as const;
 export type NotificationTemplate = typeof notificationTemplates[number];
 

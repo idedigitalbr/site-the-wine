@@ -1,0 +1,2 @@
+import type { WhatsAppButton } from '@/modules/notifications/domain/whatsapp-document';
+export function WhatsAppButtonsEditor({ buttons, onChange }: { buttons: WhatsAppButton[]; onChange: (buttons: WhatsAppButton[]) => void }) { return <div className="space-y-2">{buttons.map((button) => <div key={button.id} className="rounded border border-border p-3 text-sm">{button.label}<button type="button" className="ml-3 text-status-danger" onClick={() => onChange(buttons.filter((item) => item.id !== button.id))}>Remover</button></div>)}</div>; }

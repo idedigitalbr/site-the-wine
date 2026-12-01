@@ -24,8 +24,11 @@ import type {
   AdminConfiguration,
   AdminConfigurationUpdate,
   AdminCustomer,
+  AdminCustomerAccount,
   AdminCustomerActivity,
+  AdminCustomerPage,
   AdminCustomerProfile,
+  AdminCustomerQuery,
   AdminCustomerReservation,
   AdminDashboard,
   AdminDashboardAlert,
@@ -171,11 +174,14 @@ type WaitlistRow = RowDataPacket & {
 };
 
 type CustomerRow = RowDataPacket & {
+  customerKey: string;
   id: number;
   name: string;
-  phone: string;
+  phone: string | null;
   email: string | null;
+  birthDate: string | null;
   marketingConsent: number;
+  relationshipMarketingConsent: number;
   firstReservationDate: string | null;
   lastReservationDate: string | null;
   reservationCount: number;
@@ -183,6 +189,14 @@ type CustomerRow = RowDataPacket & {
   noShowCount: number;
   totalCovers: number;
   createdAt: string;
+  accountName?: string | null;
+  accountEmail?: string | null;
+  emailVerified?: number | null;
+  accountCreatedAt?: string | null;
+  accountUpdatedAt?: string | null;
+  termsAcceptedAt?: string | null;
+  termsVersion?: string | null;
+  cpfRegistered?: number | null;
 };
 type CustomerReservationRow = RowDataPacket & {
   id: number;
@@ -355,11 +369,14 @@ function mapWaitlist(row: WaitlistRow): AdminWaitlistEntry {
 
 function mapCustomer(row: CustomerRow): AdminCustomer {
   return {
+    key: row.customerKey,
     id: Number(row.id),
     name: row.name,
     phone: row.phone,
     email: row.email,
+    birthDate: row.birthDate,
     marketingConsent: Boolean(row.marketingConsent),
+    relationshipMarketingConsent: Boolean(row.relationshipMarketingConsent),
     firstReservationDate: row.firstReservationDate,
     lastReservationDate: row.lastReservationDate,
     reservationCount: Number(row.reservationCount),
@@ -918,21 +935,48 @@ const dashboardReservationSelect = `
 
 const customerSummarySelect = `
   SELECT
-    c.id,
-    c.name,
-    c.phone,
-    c.email,
-    c.marketing_consent AS marketingConsent,
-    DATE_FORMAT(MIN(r.reservation_date), '%Y-%m-%d') AS firstReservationDate,
-    DATE_FORMAT(MAX(r.reservation_date), '%Y-%m-%d') AS lastReservationDate,
-    COUNT(r.id) AS reservationCount,
-    COALESCE(SUM(r.status = 'completed'), 0) AS completedReservations,
-    COALESCE(SUM(r.status = 'no_show'), 0) AS noShowCount,
-    COALESCE(SUM(CASE WHEN r.status IN ('pending', 'confirmed', 'seated', 'completed') THEN r.guest_count ELSE 0 END), 0) AS totalCovers,
-    DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') AS createdAt
+    CONCAT('customer:', c.id) AS customerKey, c.id, u.name AS name,
+    c.phone, COALESCE(u.email, c.email) AS email,
+    COALESCE(DATE_FORMAT(u.birth_date, '%Y-%m-%d'), DATE_FORMAT(c.birth_date, '%Y-%m-%d')) AS birthDate,
+    u.marketing_consent AS marketingConsent,
+    c.marketing_consent AS relationshipMarketingConsent,
+    DATE_FORMAT(stats.firstReservationDate, '%Y-%m-%d') AS firstReservationDate,
+    DATE_FORMAT(stats.lastReservationDate, '%Y-%m-%d') AS lastReservationDate,
+    COALESCE(stats.reservationCount, 0) AS reservationCount,
+    COALESCE(stats.completedReservations, 0) AS completedReservations,
+    COALESCE(stats.noShowCount, 0) AS noShowCount,
+    COALESCE(stats.totalCovers, 0) AS totalCovers,
+    DATE_FORMAT(c.created_at, '%Y-%m-%d %H:%i') AS createdAt,
+    u.name AS accountName, u.email AS accountEmail, u.emailVerified,
+    DATE_FORMAT(u.createdAt, '%Y-%m-%dT%H:%i:%sZ') AS accountCreatedAt,
+    DATE_FORMAT(u.updatedAt, '%Y-%m-%dT%H:%i:%sZ') AS accountUpdatedAt,
+    DATE_FORMAT(u.terms_accepted_at, '%Y-%m-%dT%H:%i:%sZ') AS termsAcceptedAt,
+    u.terms_version AS termsVersion, (u.cpf_lookup_hash IS NOT NULL) AS cpfRegistered
   FROM customers c
-  LEFT JOIN reservations r ON r.customer_id = c.id
-    AND r.status NOT IN ('draft', 'hold', 'payment_pending', 'expired')`;
+  INNER JOIN \`user\` u ON u.id = c.auth_user_id
+  LEFT JOIN (
+    SELECT customer_id,
+      MIN(reservation_date) AS firstReservationDate,
+      MAX(reservation_date) AS lastReservationDate,
+      COUNT(*) AS reservationCount,
+      COALESCE(SUM(status = 'completed'), 0) AS completedReservations,
+      COALESCE(SUM(status = 'no_show'), 0) AS noShowCount,
+      COALESCE(SUM(CASE WHEN status IN ('pending', 'confirmed', 'seated', 'completed') THEN guest_count ELSE 0 END), 0) AS totalCovers
+    FROM reservations
+    WHERE status NOT IN ('draft', 'hold', 'payment_pending', 'expired')
+    GROUP BY customer_id
+  ) stats ON stats.customer_id = c.id
+`;
+
+function escapeLike(value: string): string {
+  return value.replace(/[!%_]/g, (match) => `!${match}`);
+}
+
+function customerOrder(sort: AdminCustomerQuery['sort']): string {
+  if (sort === 'reservation_desc') return 'lastReservationDate IS NULL, lastReservationDate DESC, name COLLATE utf8mb4_unicode_ci ASC, customerKey ASC';
+  if (sort === 'reservation_asc') return 'lastReservationDate IS NULL, lastReservationDate ASC, name COLLATE utf8mb4_unicode_ci ASC, customerKey ASC';
+  return 'name COLLATE utf8mb4_unicode_ci ASC, customerKey ASC';
+}
 
 export class MysqlAdminRepository implements AdminRepository {
   async getDashboard(query: AdminDashboardQuery): Promise<AdminDashboard> {
@@ -1050,38 +1094,53 @@ export class MysqlAdminRepository implements AdminRepository {
     };
   }
 
-  async listCustomers(search?: string): Promise<AdminCustomer[]> {
-    const value = search?.trim() ?? "";
-    const filter = value
-      ? "WHERE c.name LIKE ? OR c.phone LIKE ? OR c.email LIKE ?"
-      : "";
-    const params = value ? [`%${value}%`, `%${value}%`, `%${value}%`] : [];
-    const [rows] = await getDatabasePool().execute<CustomerRow[]>(
-      `
-      ${customerSummarySelect}
-      ${filter}
-      GROUP BY c.id
-      ORDER BY MAX(r.reservation_date) DESC, c.created_at DESC, c.id DESC
-      LIMIT 100
-    `,
+  async listCustomers(query: AdminCustomerQuery): Promise<AdminCustomerPage> {
+    const pool = getDatabasePool();
+    const value = escapeLike(query.search.trim());
+    const conditions: string[] = [];
+    const params: Array<string | number> = [];
+    if (value) {
+      conditions.push("(name LIKE ? ESCAPE '!' OR phone LIKE ? ESCAPE '!' OR email LIKE ? ESCAPE '!')");
+      params.push(`%${value}%`, `%${value}%`, `%${value}%`);
+    }
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const source = `(${customerSummarySelect}) customers_union`;
+    const [countRows] = await pool.execute<CountRow[]>(
+      `SELECT COUNT(*) AS count FROM ${source} ${where}`,
       params,
     );
-    return rows.map(mapCustomer);
+    const total = Number(countRows[0]?.count ?? 0);
+    const pageSize = 50 as const;
+    const totalPages = Math.ceil(total / pageSize);
+    const page = totalPages === 0 ? 1 : Math.min(query.page, totalPages);
+    const offset = (page - 1) * pageSize;
+    const [rows] = total === 0 ? [[] as CustomerRow[]] : await pool.execute<CustomerRow[]>(
+      `SELECT * FROM ${source} ${where} ORDER BY ${customerOrder(query.sort)} LIMIT ? OFFSET ?`,
+      [...params, pageSize, offset],
+    );
+    return { items: rows.map(mapCustomer), total, page, pageSize, totalPages };
   }
 
-  async getCustomerProfile(id: number): Promise<AdminCustomerProfile | null> {
+  async getCustomerProfile(reference: string): Promise<AdminCustomerProfile | null> {
     const pool = getDatabasePool();
-    const [customerRows] = await pool.execute<CustomerRow[]>(
-      `
-      ${customerSummarySelect}
-      WHERE c.id = ?
-      GROUP BY c.id
-      LIMIT 1
-    `,
-      [id],
-    );
+    const customerId = reference.startsWith('customer:') ? Number(reference.slice(9)) : Number(reference);
+    if (!Number.isSafeInteger(customerId) || customerId <= 0) return null;
+    const [customerRows] = await pool.execute<CustomerRow[]>(`SELECT * FROM (${customerSummarySelect}) customers_union WHERE customerKey = ? LIMIT 1`, [`customer:${customerId}`]);
     const customer = customerRows[0];
     if (!customer) return null;
+    const account: AdminCustomerAccount = {
+      name: customer.accountName ?? customer.name,
+      email: customer.accountEmail ?? customer.email ?? '',
+      emailVerified: Boolean(customer.emailVerified),
+      birthDate: customer.birthDate,
+      createdAt: customer.accountCreatedAt ?? customer.createdAt,
+      updatedAt: customer.accountUpdatedAt ?? customer.createdAt,
+      termsAcceptedAt: customer.termsAcceptedAt ?? null,
+      termsVersion: customer.termsVersion ?? null,
+      marketingConsent: Boolean(customer.marketingConsent),
+      cpfRegistered: Boolean(customer.cpfRegistered),
+    };
+    const id = Number(customer.id);
 
     const [reservationRows, activityRows] = await Promise.all([
       pool.execute<CustomerReservationRow[]>(
@@ -1131,6 +1190,7 @@ export class MysqlAdminRepository implements AdminRepository {
 
     return {
       customer: mapCustomer(customer),
+      account,
       reservations: reservationRows[0].map(mapCustomerReservation),
       activities: activityRows[0].map(mapCustomerActivity),
     };

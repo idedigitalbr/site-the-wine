@@ -40,7 +40,9 @@ export const adminDashboardQuerySchema = z.object({
 }).refine(({ from, to }) => isAdminRangeValid(from, to), 'O período deve ser válido e ter no máximo 31 dias.');
 
 export const adminCustomerQuerySchema = z.object({
-  search: z.string().trim().max(80).optional(),
+  search: z.string().trim().max(80).optional().default(''),
+  page: z.coerce.number().int().min(1).max(1000000).optional().default(1),
+  sort: z.enum(['name_asc', 'reservation_desc', 'reservation_asc']).optional().default('name_asc'),
 });
 
 const capacityFields = {

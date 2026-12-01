@@ -53,8 +53,9 @@ export class MysqlNotificationRepository implements NotificationRepository {
     return result.insertId;
   }
 
-  async list(limit: number): Promise<NotificationOutboxEntry[]> {
+  async list(limit: number, channel?: 'email' | 'whatsapp'): Promise<NotificationOutboxEntry[]> {
     const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), 100);
+    const where = channel ? 'WHERE channel = ?' : '';
     const [rows] = await getDatabasePool().query<NotificationRow[]>(
       `SELECT
          id, channel, template, recipient, payload, status, attempts,
@@ -63,8 +64,10 @@ export class MysqlNotificationRepository implements NotificationRepository {
          DATE_FORMAT(sent_at, '%Y-%m-%d %H:%i') AS sentAt,
          last_error AS lastError
        FROM notification_outbox
+       ${where}
        ORDER BY created_at DESC, id DESC
        LIMIT ${safeLimit}`,
+      channel ? [channel] : [],
     );
     return rows.map(mapNotification);
   }

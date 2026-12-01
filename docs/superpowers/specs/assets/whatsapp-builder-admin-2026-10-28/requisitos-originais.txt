@@ -1,0 +1,1267 @@
+Quero criar/refazer completamente o conteúdo da aba **Notificações WhatsApp** da página de Notificações.
+
+Estou enviando junto com esta solicitação uma **imagem de referência da interface desejada**.
+
+# REFERÊNCIA VISUAL PRINCIPAL
+
+USE A IMAGEM FORNECIDA COMO A PRINCIPAL REFERÊNCIA VISUAL PARA A IMPLEMENTAÇÃO.
+
+Ela representa como a aba:
+
+**Notificações WhatsApp**
+
+deve ficar quando estiver selecionada.
+
+Reproduza de forma fiel:
+
+- estrutura;
+- disposição dos elementos;
+- três áreas principais;
+- proporções;
+- espaçamentos;
+- hierarquia;
+- campos;
+- cards;
+- toolbar;
+- botões;
+- preview;
+- cores;
+- tipografia;
+- bordas;
+- ícones;
+- comportamento geral.
+
+Não precisa ser pixel-perfect caso algum detalhe entre em conflito com os componentes já existentes no projeto, mas o resultado deve ficar visualmente claramente baseado na imagem.
+
+---
+
+# IMPORTANTE: NÃO É UMA NOVA PÁGINA E NÃO É UM MODAL
+
+Essa interface deve aparecer dentro da página existente:
+
+`/admin/notificacoes`
+
+Ela deve substituir apenas o conteúdo atualmente exibido dentro da aba:
+
+**Notificações WhatsApp**
+
+A página continua possuindo as quatro abas:
+
+- Notificações EMAIL
+- Notificações WhatsApp
+- Templates
+- Configurações
+
+A aba **Notificações WhatsApp** deve permanecer selecionada enquanto esse editor estiver sendo utilizado.
+
+NÃO:
+
+- crie um modal para o editor inteiro;
+- crie uma rota independente sem necessidade;
+- remova as quatro abas;
+- remova o cabeçalho da página;
+- remova a sidebar;
+- transforme essa área em uma aplicação separada.
+
+---
+
+# ESTRUTURA GLOBAL QUE DEVE SER PRESERVADA
+
+Preservar o layout atual contendo:
+
+**COMUNICAÇÃO**
+
+**Notificações**
+
+"Gerencie as notificações, os templates e as configurações de comunicação."
+
+E abaixo:
+
+**Notificações EMAIL | Notificações WhatsApp | Templates | Configurações**
+
+A nova interface entra imediatamente abaixo dessas abas.
+
+Apenas o conteúdo da aba **Notificações WhatsApp** deve ser alterado.
+
+Não alterar o funcionamento das outras três abas.
+
+---
+
+# CONTEXTO IMPORTANTE SOBRE O PROVEDOR DE WHATSAPP
+
+A configuração do provedor de WhatsApp **ainda será implementada posteriormente**.
+
+O sistema já possui uma lógica semelhante para configuração de provedor de EMAIL e futuramente será criada uma configuração específica para o canal WhatsApp.
+
+Portanto, NESTA TAREFA:
+
+- NÃO integrar Meta WhatsApp Cloud API;
+- NÃO integrar Twilio;
+- NÃO integrar Evolution API;
+- NÃO integrar Z-API;
+- NÃO integrar qualquer outro provider;
+- NÃO adicionar credenciais;
+- NÃO criar telas de autenticação do WhatsApp;
+- NÃO criar configuração de número;
+- NÃO criar configuração de token;
+- NÃO criar webhook de provider;
+- NÃO escolher um fornecedor específico;
+- NÃO construir a implementação com regras exclusivas de um determinado provider.
+
+O construtor de mensagens deve ser **provider-agnostic**.
+
+A integração real será implementada depois, quando existir a configuração do provedor na área de Configurações.
+
+---
+
+# ARQUITETURA PREPARADA PARA O FUTURO PROVIDER
+
+Apesar de não existir integração real nesta tarefa, organize o código para que futuramente seja possível conectar um provider sem precisar reescrever o editor.
+
+Evite colocar chamadas de provider diretamente nos componentes React/UI.
+
+A construção da mensagem deve gerar uma estrutura interna neutra.
+
+Conceitualmente, uma mensagem pode ser representada por algo parecido com:
+
+{
+  "channel": "whatsapp",
+  "name": "...",
+  "category": "...",
+  "header": {
+    "type": "image",
+    "..."
+  },
+  "body": "...",
+  "footer": "...",
+  "buttons": [...]
+}
+
+Esse exemplo é apenas conceitual.
+
+Analise os tipos e padrões existentes no projeto e adapte corretamente.
+
+Não crie exatamente essa estrutura se o projeto já possuir uma abstração melhor.
+
+O objetivo é separar:
+
+**Editor / mensagem interna**
+
+de:
+
+**Provider / envio externo**
+
+Futuramente, o provider será responsável por converter essa estrutura para o formato específico exigido pela API utilizada.
+
+---
+
+# OBJETIVO DA ABA
+
+Transformar a aba Notificações WhatsApp em um **construtor visual de mensagens de WhatsApp**, seguindo a mesma filosofia da aba Notificações EMAIL, porém respeitando as diferenças naturais entre e-mail e mensagens de WhatsApp.
+
+O funcionário deve conseguir montar uma mensagem sem escrever:
+
+- HTML;
+- JSON;
+- payload de API;
+- código.
+
+Deve ser possível:
+
+- escrever a mensagem;
+- utilizar variáveis;
+- configurar cabeçalho;
+- inserir mídia;
+- configurar rodapé;
+- configurar botões;
+- utilizar templates;
+- salvar como template;
+- visualizar como a mensagem ficará;
+- preparar um envio de teste;
+- preparar o envio da notificação.
+
+A integração externa real ficará para uma etapa posterior.
+
+---
+
+# DIFERENÇA EM RELAÇÃO AO EDITOR DE EMAIL
+
+NÃO copie literalmente o editor de EMAIL.
+
+O EMAIL utiliza uma composição mais livre baseada em blocos.
+
+Para WhatsApp, utilizar uma estrutura controlada:
+
+1. Cabeçalho
+2. Corpo da mensagem
+3. Rodapé
+4. Botões
+
+Essa estrutura também está representada na imagem fornecida.
+
+Não permitir imagens arbitrariamente entre parágrafos, como acontece no editor de EMAIL.
+
+---
+
+# CABEÇALHO DO EDITOR
+
+Seguindo a imagem, mostrar:
+
+**Criar notificação por WhatsApp**
+
+Descrição:
+
+"Crie e personalize a mensagem que será enviada aos clientes."
+
+No lado direito:
+
+- **Usar template**
+- **Salvar como template**
+
+---
+
+# NOME INTERNO DA MENSAGEM
+
+Adicionar:
+
+**Nome interno da mensagem**
+
+Exemplo:
+
+`Confirmação de reserva (WhatsApp)`
+
+Esse nome serve apenas para organização administrativa.
+
+Não será enviado ao cliente.
+
+---
+
+# CATEGORIA / FINALIDADE
+
+Adicionar:
+
+**Categoria / Finalidade**
+
+Esse campo representa o propósito da mensagem dentro do sistema.
+
+Exemplos:
+
+- Confirmação de reserva
+- Reserva aguardando pagamento
+- Lembrete de 24 horas
+- Lembrete de 3 horas
+- Cancelamento de reserva
+- Comunicação geral
+
+Se o projeto já possuir eventos/categorias equivalentes, reutilize-os.
+
+Não criar uma segunda lista de categorias duplicada sem necessidade.
+
+IMPORTANTE:
+
+Essa categoria é uma classificação interna do The Wine Experience.
+
+Ela NÃO representa necessariamente categorias específicas de Meta, Twilio ou qualquer provider externo.
+
+Não acople esse campo a um provider nesta etapa.
+
+---
+
+# ORGANIZAÇÃO PRINCIPAL
+
+Utilize a organização visual mostrada na imagem.
+
+A área deve ser dividida aproximadamente em:
+
+## ESQUERDA
+
+Ferramentas/seções disponíveis e variáveis.
+
+## CENTRO
+
+Editor da mensagem.
+
+## DIREITA
+
+Pré-visualização da mensagem no WhatsApp.
+
+No desktop, manter essa organização horizontal quando houver espaço suficiente.
+
+Em telas menores, reorganizar verticalmente.
+
+---
+
+# COLUNA ESQUERDA
+
+Criar:
+
+**Adicionar seção**
+
+Mostrar:
+
+- Cabeçalho
+- Texto (corpo)
+- Rodapé
+- Botões
+
+Esses itens representam partes específicas da mensagem.
+
+Não implementar isso como o sistema ilimitado de blocos do EMAIL.
+
+O corpo deve sempre existir.
+
+Cabeçalho, rodapé e botões podem ser opcionais.
+
+---
+
+# VARIÁVEIS DISPONÍVEIS
+
+Abaixo criar:
+
+**Variáveis disponíveis**
+
+Mostrar:
+
+`{{customer_name}}`
+Nome do cliente
+
+`{{reservation_code}}`
+Código da reserva
+
+`{{reservation_date}}`
+Data da reserva
+
+`{{reservation_time}}`
+Horário da reserva
+
+`{{guest_count}}`
+Quantidade de pessoas
+
+`{{private_link}}`
+Link privado da reserva
+
+Seguir a apresentação visual da imagem fornecida.
+
+Ao clicar em uma variável, inserir no local atual do cursor quando houver um campo compatível selecionado.
+
+---
+
+# REUTILIZAR AS VARIÁVEIS DO EMAIL
+
+Não duplique a definição das variáveis.
+
+A área de EMAIL utiliza as mesmas variáveis.
+
+Crie ou reutilize uma definição central compartilhada contendo conceitualmente:
+
+- key;
+- label;
+- description;
+- previewValue;
+- tipos de campos nos quais pode ser utilizada, se necessário.
+
+EMAIL e WhatsApp devem reutilizar essa mesma definição sempre que possível.
+
+---
+
+# CABEÇALHO DA MENSAGEM
+
+Criar:
+
+**Cabeçalho**
+
+Mostrar claramente:
+
+**Opcional**
+
+Permitir inicialmente:
+
+- Nenhum
+- Imagem
+- Vídeo
+- Documento
+
+Essas opções representam a intenção da mensagem interna.
+
+Como o provider ainda não foi implementado, NÃO crie regras específicas de uma API externa.
+
+---
+
+# CABEÇALHO COM IMAGEM
+
+Quando selecionar:
+
+**Imagem**
+
+permitir:
+
+- upload;
+- preview;
+- substituir;
+- remover;
+- visualizar nome do arquivo;
+- visualizar tamanho quando disponível.
+
+Utilizar o sistema de upload/storage já existente no projeto caso ele seja apropriado.
+
+Não salvar arquivos grandes em base64 dentro do template.
+
+Persistir apenas a referência necessária para recuperar o arquivo posteriormente.
+
+---
+
+# VÍDEO E DOCUMENTO
+
+Caso o sistema atual de storage suporte esses arquivos adequadamente, permitir selecionar:
+
+- vídeo;
+- documento.
+
+Adicionar validações genéricas e seguras de:
+
+- tipo;
+- tamanho;
+- upload.
+
+NÃO inventar limites específicos de Meta/Twilio/provider nesta etapa.
+
+Se ainda não houver infraestrutura adequada para esses arquivos, estruturar a UI e os tipos sem criar uma solução paralela desnecessária.
+
+---
+
+# CORPO DA MENSAGEM
+
+Criar:
+
+**Corpo da mensagem**
+
+Esse campo é obrigatório.
+
+Ele deve ser o principal editor do WhatsApp.
+
+Exemplo:
+
+Olá, {{customer_name}}!
+
+Sua reserva no The Wine está confirmada para {{reservation_date}} às {{reservation_time}}.
+
+Código da reserva: {{reservation_code}}
+Pessoas: {{guest_count}}
+
+Acesse o link para acompanhar os detalhes.
+
+---
+
+# FORMATAÇÃO
+
+WhatsApp não deve utilizar o editor HTML do EMAIL.
+
+Criar uma experiência de edição de texto simples.
+
+Pode oferecer atalhos visuais para formatações comuns de mensagens, como:
+
+- negrito;
+- itálico;
+- tachado;
+- listas simples;
+- link;
+- emoji;
+- inserir variável.
+
+IMPORTANTE:
+
+Não salvar o corpo como HTML.
+
+Persistir texto em um formato neutro e adequado ao futuro envio por WhatsApp.
+
+Não adicionar tags HTML como:
+
+`<strong>`
+`<p>`
+`<div>`
+
+ao conteúdo da mensagem.
+
+---
+
+# CONTADOR DE CARACTERES
+
+Mostrar um contador de caracteres no corpo.
+
+Entretanto, como o provider ainda não foi definido:
+
+NÃO fixe como regra definitiva algum limite exclusivo de uma API externa.
+
+Crie o componente de contador de forma configurável.
+
+Pode existir um limite de interface padrão para evitar textos absurdamente grandes, mas esse valor deve ser facilmente substituível futuramente pelo limite do provider.
+
+Não espalhar números mágicos pelo código.
+
+---
+
+# RODAPÉ
+
+Criar:
+
+**Rodapé**
+
+Marcar como:
+
+**Opcional**
+
+Exemplo:
+
+`Obrigado por escolher o The Wine Experience!`
+
+O rodapé deve ser simples.
+
+Não utilizar editor HTML.
+
+Permitir remover a seção caso não seja necessária.
+
+---
+
+# BOTÕES
+
+Criar:
+
+**Botões**
+
+Mostrar:
+
+**Opcional**
+
+Adicionar:
+
+**+ Adicionar botão**
+
+Nesta primeira versão, trabalhar com uma estrutura interna genérica.
+
+Considere inicialmente:
+
+- Abrir link
+- Resposta rápida
+- Telefonar
+
+Mas mantenha os tipos centralizados/configuráveis.
+
+Não implemente payload específico de provider.
+
+---
+
+# BOTÃO ABRIR LINK
+
+Campos:
+
+### Texto do botão
+
+Exemplo:
+
+`Ver minha reserva`
+
+### Link
+
+Exemplo:
+
+`{{private_link}}`
+
+Permitir URLs comuns e variáveis compatíveis.
+
+---
+
+# BOTÃO DE TELEFONE
+
+Caso utilizado:
+
+- texto;
+- telefone.
+
+Utilizar componente/validação de telefone existente no projeto quando houver.
+
+---
+
+# RESPOSTA RÁPIDA
+
+Permitir definir o texto que aparecerá no botão.
+
+Nesta fase, isso representa apenas a estrutura da mensagem.
+
+O comportamento real após o clique dependerá da futura integração do provider.
+
+---
+
+# LIMITES DE BOTÕES
+
+Como o provider ainda NÃO foi configurado:
+
+NÃO codificar limites específicos da Meta/Twilio/etc.
+
+Entretanto, para evitar interfaces absurdas, utilizar uma configuração interna centralizada para limites temporários de UX.
+
+Essa configuração deve poder ser substituída futuramente pelas capacidades reais do provider.
+
+Não colocar números mágicos diretamente nos componentes.
+
+---
+
+# PREVIEW DO WHATSAPP
+
+A coluna direita deve seguir visualmente a imagem fornecida.
+
+Criar:
+
+**Prévia no WhatsApp**
+
+O objetivo é mostrar aproximadamente como o cliente verá a mensagem.
+
+Não precisa copiar pixel por pixel a interface oficial do WhatsApp.
+
+Não reutilizar assets proprietários desnecessários.
+
+Criar uma representação visual coerente de uma conversa.
+
+---
+
+# PREVIEW MOBILE
+
+A visualização inicial deve ser:
+
+**Celular**
+
+Mostrar aproximadamente:
+
+- avatar/logo The Wine Experience;
+- nome The Wine Experience;
+- área de conversa;
+- mídia do cabeçalho;
+- corpo;
+- rodapé;
+- botões;
+- horário.
+
+Atualizar em tempo real conforme o editor for alterado.
+
+---
+
+# PREVIEW DESKTOP
+
+Adicionar alternância:
+
+**Celular | Desktop**
+
+Ao selecionar Desktop, mostrar uma visualização mais larga semelhante a um cliente de mensagens em desktop.
+
+O preview serve apenas para referência visual.
+
+---
+
+# VALORES DE EXEMPLO DAS VARIÁVEIS
+
+Durante o preview:
+
+`{{customer_name}}`
+→ João
+
+`{{reservation_code}}`
+→ TW-DEMO-2026
+
+`{{reservation_date}}`
+→ 30/10/2026
+
+`{{reservation_time}}`
+→ 20:00
+
+`{{guest_count}}`
+→ 4
+
+`{{private_link}}`
+→ URL fictícia
+
+Esses valores existem APENAS no preview.
+
+O template salvo deve continuar contendo:
+
+`{{customer_name}}`
+
+e as demais variáveis originais.
+
+---
+
+# USAR TEMPLATE
+
+Adicionar:
+
+**Usar template**
+
+Ao clicar, permitir selecionar um template de WhatsApp já salvo.
+
+Pode utilizar:
+
+- modal;
+- drawer;
+- popover;
+
+somente para essa seleção.
+
+O editor inteiro continua dentro da aba.
+
+Ao selecionar um template, carregar:
+
+- nome;
+- finalidade;
+- cabeçalho;
+- mídia;
+- corpo;
+- rodapé;
+- botões;
+- variáveis.
+
+---
+
+# USAR TEMPLATE NÃO ALTERA O ORIGINAL
+
+Carregar um template para edição/envio NÃO deve modificar automaticamente o template original.
+
+O usuário pode:
+
+- carregar;
+- alterar;
+- utilizar na mensagem atual.
+
+Somente uma ação explícita futura de atualização deve modificar o template original.
+
+---
+
+# SALVAR COMO TEMPLATE
+
+Adicionar:
+
+**Salvar como template**
+
+Salvar uma estrutura capaz de reconstruir posteriormente o editor.
+
+Persistir conceitualmente:
+
+- nome;
+- canal;
+- categoria/finalidade;
+- cabeçalho;
+- tipo da mídia;
+- referência da mídia;
+- corpo;
+- rodapé;
+- botões;
+- variáveis utilizadas;
+- metadata interna necessária.
+
+Não transformar tudo em uma string única.
+
+Não gerar payload específico de provider nesta fase.
+
+---
+
+# IDENTIFICAR O CANAL DO TEMPLATE
+
+Os templates devem conseguir distinguir:
+
+`email`
+
+de:
+
+`whatsapp`
+
+Se a estrutura de templates existente já possuir algo equivalente, reutilize.
+
+Não crie sistemas totalmente separados se o atual puder suportar múltiplos canais adequadamente.
+
+---
+
+# SOBRE TEMPLATES OFICIAIS DE PROVIDERS
+
+NÃO implementar nesta tarefa:
+
+- submissão de templates para Meta;
+- aprovação de templates;
+- status APPROVED;
+- status REJECTED;
+- sincronização com Meta;
+- template ID externo;
+- namespace externo;
+- language code obrigatório de provider;
+- categoria Meta;
+- regras específicas da WhatsApp Cloud API.
+
+Essas funcionalidades dependem da futura escolha/configuração do provider.
+
+A estrutura interna pode ser extensível para adicionar metadata externa no futuro, mas nada disso deve fazer parte da experiência atual.
+
+---
+
+# CONFIGURAÇÃO DO PROVIDER SERÁ IMPLEMENTADA DEPOIS
+
+Posteriormente será adicionada, provavelmente dentro da aba:
+
+**Configurações**
+
+uma área para definir o provider de WhatsApp.
+
+Essa futura configuração poderá conter coisas como:
+
+- provider utilizado;
+- credenciais;
+- número remetente;
+- parâmetros específicos;
+- recursos suportados.
+
+Essa funcionalidade NÃO faz parte desta tarefa.
+
+Não tente antecipar sua implementação.
+
+Apenas mantenha a arquitetura desacoplada.
+
+---
+
+# ENVIAR TESTE
+
+Manter visualmente o botão:
+
+**Enviar teste**
+
+conforme a imagem.
+
+Ao clicar, a interface pode solicitar um telefone.
+
+Entretanto, como não existe provider configurado nesta etapa:
+
+NÃO realizar envio externo real.
+
+Se já existir algum comportamento de demonstração/simulação no projeto, reutilizá-lo.
+
+Caso contrário, apresentar um estado coerente informando que o envio estará disponível após a configuração do provedor de WhatsApp.
+
+Não mostrar erro técnico.
+
+Exemplo de mensagem:
+
+`Configure um provedor de WhatsApp para realizar envios de teste.`
+
+A UI deve ficar pronta para que futuramente o botão chame o serviço real sem precisar redesenhar o editor.
+
+---
+
+# ENVIAR NOTIFICAÇÃO
+
+Manter o botão principal:
+
+**Enviar notificação**
+
+Também preservar:
+
+**Cancelar**
+
+Por enquanto:
+
+- validar a mensagem;
+- validar variáveis;
+- validar mídia;
+- validar botões;
+- preparar a estrutura da notificação.
+
+Mas NÃO tentar realizar envio por uma API externa inexistente.
+
+Se o projeto possui outbox/fila que permite registrar notificações independentemente do provider, reutilize essa estrutura apenas se isso fizer sentido na arquitetura atual.
+
+Caso a execução dependa obrigatoriamente de um provider, mostrar uma mensagem amigável:
+
+`Configure um provedor de WhatsApp antes de enviar notificações.`
+
+Não invente uma integração falsa.
+
+---
+
+# NÃO SIMULAR SUCESSO DE ENVIO REAL
+
+Não mostrar:
+
+`Mensagem enviada com sucesso`
+
+se nenhum provider realmente realizou o envio.
+
+Diferencie claramente:
+
+- mensagem/template salvo;
+- notificação preparada;
+- envio externo realizado.
+
+Enquanto não existir provider, não afirmar que algo foi entregue ao WhatsApp.
+
+---
+
+# CANCELAR
+
+Ao clicar em:
+
+**Cancelar**
+
+se houver alterações não salvas, solicitar confirmação antes de descartá-las.
+
+Se não houver alterações, cancelar normalmente.
+
+---
+
+# DESTINATÁRIOS
+
+O foco desta tela é a construção da mensagem.
+
+Não criar nesta tarefa um grande sistema novo de seleção de destinatários.
+
+Reutilizar a lógica atual de reservas/notificações quando necessário.
+
+A definição de como os números serão enviados ao provider será implementada posteriormente junto à integração real.
+
+---
+
+# VALIDAÇÕES ATUAIS
+
+Mesmo sem provider, validar o que é independente dele:
+
+- corpo obrigatório;
+- variáveis reconhecidas;
+- URLs válidas;
+- telefone quando solicitado;
+- arquivos suportados pelo sistema;
+- upload concluído;
+- campos obrigatórios de botões;
+- template válido;
+- estrutura interna consistente.
+
+---
+
+# VALIDAÇÕES FUTURAS DO PROVIDER
+
+Limites específicos do provider deverão ser aplicados futuramente, por exemplo:
+
+- limite de caracteres;
+- limite de mídia;
+- tipos de mídia;
+- quantidade máxima de botões;
+- tipos de botão suportados;
+- regras de templates;
+- janela de conversa;
+- categorias externas.
+
+NÃO codificar essas regras como definitivas nesta implementação.
+
+Prepare pontos de extensão para elas.
+
+---
+
+# CAPABILITIES DO PROVIDER
+
+Se fizer sentido arquiteturalmente, preparar uma abstração conceitual de capacidades futuras.
+
+Por exemplo, no futuro um provider poderá informar suporte a:
+
+- imageHeader;
+- videoHeader;
+- documentHeader;
+- urlButton;
+- phoneButton;
+- quickReply;
+- maxButtons;
+- maxBodyLength.
+
+NÃO precisa implementar o provider agora.
+
+O objetivo é apenas evitar que componentes dependam de regras hardcoded impossíveis de alterar depois.
+
+---
+
+# ESTADOS DA INTERFACE
+
+Implementar estados para:
+
+- carregando;
+- salvando;
+- salvo;
+- carregando template;
+- upload de mídia;
+- erro no upload;
+- validação;
+- provider não configurado;
+- pronto para envio futuro;
+- erro de persistência.
+
+Não criar estados falsos de envio externo concluído.
+
+---
+
+# RESPONSIVIDADE
+
+A imagem fornecida representa desktop.
+
+No desktop:
+
+- manter as três áreas;
+- aproveitar a largura da página;
+- manter preview lateral.
+
+Em telas menores:
+
+- reorganizar verticalmente;
+- manter o editor antes do preview;
+- evitar overflow horizontal;
+- preservar os controles.
+
+---
+
+# REUTILIZAÇÃO COM O EMAIL
+
+O projeto já possui ou possuirá recursos semelhantes na aba de EMAIL.
+
+Reutilizar quando fizer sentido:
+
+- definição das variáveis;
+- seletor de template;
+- salvar como template;
+- upload;
+- componentes básicos;
+- confirmação de cancelamento;
+- feedback de erro/sucesso;
+- estado dirty/alterações não salvas;
+- estrutura de preview quando aplicável.
+
+Entretanto:
+
+NÃO force o WhatsApp a usar o mesmo modelo de blocos livres do EMAIL.
+
+As mensagens possuem estruturas diferentes.
+
+---
+
+# SOBRE O PROVIDER DE EMAIL EXISTENTE
+
+O sistema possui uma configuração de provedor para EMAIL.
+
+Ela pode ser analisada como referência arquitetural para entender como o projeto separa:
+
+- configuração;
+- provider;
+- serviço de envio;
+- interface.
+
+Porém:
+
+NÃO reutilize código específico de EMAIL diretamente para WhatsApp se os conceitos forem diferentes.
+
+Utilize apenas o padrão arquitetural quando fizer sentido.
+
+A futura configuração de WhatsApp deverá seguir uma filosofia semelhante de desacoplamento.
+
+---
+
+# BACKEND NESTA ETAPA
+
+Analise o backend atual para identificar:
+
+- templates;
+- notificações;
+- outbox/fila;
+- variáveis;
+- storage;
+- eventos de reserva;
+- arquitetura usada pelo provider de EMAIL.
+
+Implemente somente o necessário para:
+
+- armazenar templates WhatsApp;
+- armazenar a estrutura da mensagem;
+- validar dados independentes de provider;
+- suportar o editor;
+- preparar a arquitetura para integração futura.
+
+NÃO implementar um provider WhatsApp.
+
+---
+
+# PERSISTÊNCIA
+
+Caso a estrutura atual de templates precise ser adaptada, ela deve poder representar mensagens WhatsApp.
+
+Conceitualmente:
+
+- id;
+- name;
+- channel = whatsapp;
+- category;
+- header;
+- body;
+- footer;
+- buttons;
+- variables;
+- created_at;
+- updated_at.
+
+Não é obrigatório utilizar exatamente esses campos.
+
+Adapte ao banco e aos modelos existentes.
+
+Não criar uma estrutura paralela se a atual puder ser estendida adequadamente.
+
+---
+
+# SEPARAÇÃO ENTRE TEMPLATE E PROVIDER
+
+Essa distinção é essencial:
+
+## TEMPLATE
+
+Define O QUE será enviado.
+
+Exemplo:
+
+- texto;
+- imagem;
+- variáveis;
+- botão;
+- rodapé.
+
+## PROVIDER
+
+Define COMO isso será efetivamente enviado para o WhatsApp.
+
+Nesta tarefa implemente o primeiro.
+
+O segundo será implementado posteriormente.
+
+Não misture essas responsabilidades.
+
+---
+
+# ANTES DE IMPLEMENTAR
+
+Faça primeiro esta análise:
+
+1. Abra `/admin/notificacoes`.
+2. Entenda como as quatro abas funcionam.
+3. Localize o componente atual da aba Notificações WhatsApp.
+4. Analise a nova implementação da aba Notificações EMAIL.
+5. Analise a imagem fornecida.
+6. Identifique componentes reutilizáveis.
+7. Analise a estrutura de templates.
+8. Analise a definição das variáveis.
+9. Analise o storage atual.
+10. Analise o sistema de notificações/outbox.
+11. Analise como o provider de EMAIL foi desacoplado da interface.
+12. Identifique o melhor ponto de extensão para um provider WhatsApp futuro.
+13. Só depois implemente.
+
+---
+
+# NÃO FAZER
+
+NÃO:
+
+- implementar Meta Cloud API;
+- implementar Twilio;
+- implementar Evolution API;
+- implementar Z-API;
+- escolher um provider;
+- criar credenciais de WhatsApp;
+- criar webhook de WhatsApp;
+- implementar autenticação externa;
+- criar QR Code de conexão;
+- hardcodar regras de um provider;
+- hardcodar limites de um provider;
+- implementar aprovação de templates da Meta;
+- criar status externos fictícios;
+- simular envio real bem-sucedido;
+- transformar o editor em modal;
+- criar aplicação separada;
+- remover a navegação por abas;
+- remover sidebar;
+- alterar EMAIL sem necessidade;
+- alterar Configurações para implementar o provider nesta tarefa;
+- usar HTML como corpo de WhatsApp;
+- copiar literalmente o editor de EMAIL;
+- criar serviços duplicados.
+
+---
+
+# RESULTADO FINAL ESPERADO
+
+Ao acessar:
+
+`/admin/notificacoes`
+
+e clicar em:
+
+**Notificações WhatsApp**
+
+a página deve continuar mostrando:
+
+**COMUNICAÇÃO**
+
+**Notificações**
+
+"Gerencie as notificações, os templates e as configurações de comunicação."
+
+E as quatro abas:
+
+**Notificações EMAIL | Notificações WhatsApp | Templates | Configurações**
+
+Com:
+
+**Notificações WhatsApp**
+
+selecionada.
+
+Abaixo deve aparecer o construtor mostrado na imagem fornecida.
+
+A estrutura deve ser aproximadamente:
+
+### Esquerda
+- Adicionar seção
+- Cabeçalho
+- Texto (corpo)
+- Rodapé
+- Botões
+- Variáveis disponíveis
+
+### Centro
+- Nome interno
+- Categoria/finalidade
+- Cabeçalho
+- Corpo da mensagem
+- Rodapé
+- Botões
+
+### Direita
+- Prévia no WhatsApp
+- Celular/Desktop
+
+### Superior
+- Usar template
+- Salvar como template
+
+### Inferior
+- Enviar teste
+- Cancelar
+- Enviar notificação
+
+O editor e os templates devem funcionar independentemente da existência de um provider.
+
+Quando uma ação realmente depender do envio externo, a aplicação deve comunicar de maneira amigável que é necessário configurar um provedor de WhatsApp.
+
+A configuração e a integração desse provedor serão implementadas posteriormente.
+
+A arquitetura criada agora deve tornar essa integração futura simples, sem exigir reescrever o editor.
+
+Utilize a imagem anexada como a principal referência visual.
+
+Não implemente apenas uma reprodução estática do design.
+
+Os controles de edição, templates, variáveis, upload e preview devem funcionar de verdade.
+
+A única parte propositalmente ainda não implementada é a integração com um provedor externo de WhatsApp.

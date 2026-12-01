@@ -150,11 +150,14 @@ export type AdminDashboardQuery = {
 };
 
 export type AdminCustomer = {
+  key: string;
   id: number;
   name: string;
-  phone: string;
+  phone: string | null;
   email: string | null;
+  birthDate: string | null;
   marketingConsent: boolean;
+  relationshipMarketingConsent: boolean;
   firstReservationDate: string | null;
   lastReservationDate: string | null;
   reservationCount: number;
@@ -162,6 +165,33 @@ export type AdminCustomer = {
   noShowCount: number;
   totalCovers: number;
   createdAt: string;
+};
+
+export type AdminCustomerAccount = {
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  birthDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+  termsAcceptedAt: string | null;
+  termsVersion: string | null;
+  marketingConsent: boolean;
+  cpfRegistered: boolean;
+};
+
+export type AdminCustomerQuery = {
+  search: string;
+  page: number;
+  sort: 'name_asc' | 'reservation_desc' | 'reservation_asc';
+};
+
+export type AdminCustomerPage = {
+  items: AdminCustomer[];
+  total: number;
+  page: number;
+  pageSize: 50;
+  totalPages: number;
 };
 
 export type AdminCustomerReservation = {
@@ -191,6 +221,7 @@ export type AdminCustomerActivity = {
 
 export type AdminCustomerProfile = {
   customer: AdminCustomer;
+  account: AdminCustomerAccount;
   reservations: AdminCustomerReservation[];
   activities: AdminCustomerActivity[];
 };
@@ -338,8 +369,8 @@ export type UpdateTablePositionInput = {
 
 export interface AdminRepository {
   getDashboard(query: AdminDashboardQuery): Promise<AdminDashboard>;
-  listCustomers(search?: string): Promise<AdminCustomer[]>;
-  getCustomerProfile(id: number): Promise<AdminCustomerProfile | null>;
+  listCustomers(query: AdminCustomerQuery): Promise<AdminCustomerPage>;
+  getCustomerProfile(reference: string): Promise<AdminCustomerProfile | null>;
   listReservations(date?: string): Promise<AdminReservation[]>;
   getReservation(id: number): Promise<AdminReservation | null>;
   listWaitlist(date?: string): Promise<AdminWaitlistEntry[]>;

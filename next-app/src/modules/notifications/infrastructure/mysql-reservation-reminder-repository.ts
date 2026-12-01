@@ -4,6 +4,7 @@ import type {
   ReminderReservationCandidate,
   ReservationReminderRepository,
 } from '../application/ports';
+import { resolveWhatsAppRecipient } from '../domain/whatsapp-recipient';
 
 type ReminderReservationRow = RowDataPacket & {
   id: number;
@@ -12,7 +13,9 @@ type ReminderReservationRow = RowDataPacket & {
   startTime: string;
   endTime: string;
   guestCount: number;
-  email: string;
+  email: string | null;
+  phone: string | null;
+  normalizedPhone: string | null;
 };
 
 export class MysqlReservationReminderRepository implements ReservationReminderRepository {
@@ -25,13 +28,11 @@ export class MysqlReservationReminderRepository implements ReservationReminderRe
          TIME_FORMAT(r.start_time, '%H:%i') AS startTime,
          TIME_FORMAT(r.end_time, '%H:%i') AS endTime,
          r.guest_count AS guestCount,
-         c.email
+         c.email, c.phone, c.normalized_phone AS normalizedPhone
        FROM reservations r
        INNER JOIN customers c ON c.id = r.customer_id
        WHERE r.reservation_date BETWEEN CURRENT_DATE() AND DATE_ADD(CURRENT_DATE(), INTERVAL 2 DAY)
          AND r.status IN ('confirmed', 'pending')
-         AND c.email IS NOT NULL
-         AND c.email <> ''
        ORDER BY r.reservation_date, r.start_time, r.id`,
     );
     return rows.map((row) => ({
@@ -42,6 +43,7 @@ export class MysqlReservationReminderRepository implements ReservationReminderRe
       endTime: row.endTime,
       guestCount: Number(row.guestCount),
       email: row.email,
+      whatsappRecipient: resolveWhatsAppRecipient(row.normalizedPhone, row.phone),
     }));
   }
 }

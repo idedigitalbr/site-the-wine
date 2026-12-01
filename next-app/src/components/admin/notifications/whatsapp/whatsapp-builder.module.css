@@ -1,0 +1,4 @@
+.builder { min-width: 0; }
+.editorGrid { display: grid; grid-template-columns: minmax(180px,.62fr) minmax(380px,1.65fr) minmax(300px,1.1fr); gap: 1rem; }
+@media (max-width:1279px) { .editorGrid { grid-template-columns: 1fr 1.5fr; } .preview { grid-column: 1 / -1; } }
+@media (max-width:1023px) { .editorGrid { grid-template-columns: 1fr; } .preview { grid-column:auto; } }

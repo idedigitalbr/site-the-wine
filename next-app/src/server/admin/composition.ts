@@ -39,12 +39,12 @@ export function loadAdminDashboard(
   return getAdminDashboard(query, { admin: adminRepository });
 }
 
-export function loadAdminCustomers(search?: string) {
-  return listAdminCustomers(search, { admin: adminRepository });
+export function loadAdminCustomers(query: Parameters<typeof listAdminCustomers>[0]) {
+  return listAdminCustomers(query, { admin: adminRepository });
 }
 
-export function loadAdminCustomerProfile(id: number) {
-  return getAdminCustomerProfile(id, { admin: adminRepository });
+export function loadAdminCustomerProfile(reference: string) {
+  return getAdminCustomerProfile(reference, { admin: adminRepository });
 }
 
 export function loadAdminReservations(date?: string) {
