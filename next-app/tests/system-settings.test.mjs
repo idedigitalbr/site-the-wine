@@ -16,6 +16,7 @@ test('admin system module exposes protected SMTP and template routes', () => {
 
 test('system configuration keeps SMTP passwords out of the response', () => {
   const migration = source('../database/migrations/008_create_system_settings_and_email_templates.sql');
+  const removalMigration = source('../database/migrations/019_remove_waitlist_notification_template.sql');
   const repository = source('src/modules/system/infrastructure/mysql-system-repository.ts');
   const testRoute = source('src/app/api/admin/system/smtp/test/route.ts');
   const view = source('src/components/admin/AdminSystemView.tsx');
@@ -34,6 +35,7 @@ test('system configuration keeps SMTP passwords out of the response', () => {
 
 test('system module ships editable Portuguese templates with safe reset support', () => {
   const migration = source('../database/migrations/008_create_system_settings_and_email_templates.sql');
+  const removalMigration = source('../database/migrations/019_remove_waitlist_notification_template.sql');
   const lineBreakMigration = source('../database/migrations/009_normalize_email_template_line_breaks.sql');
   const view = source('src/components/admin/AdminSystemView.tsx');
   const shell = source('src/components/admin/AdminShell.tsx');
@@ -41,6 +43,8 @@ test('system module ships editable Portuguese templates with safe reset support'
   assert.match(migration, /system_email_templates/);
   assert.match(migration, /reservation_confirmation/);
   assert.match(migration, /waitlist_available/);
+  assert.match(removalMigration, /DELETE FROM system_email_templates/);
+  assert.match(removalMigration, /waitlist_available/);
   assert.match(view, /Salvar modelo/);
   assert.match(view, /Restaurar padrão/);
   assert.match(view, /Prévia exata do e-mail/);

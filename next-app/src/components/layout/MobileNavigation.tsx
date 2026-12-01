@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { HeaderAccountMenu } from '@/components/account/HeaderAccountMenu';
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '@/components/icons/SocialIcons';
 import { navigation } from '@/config/navigation';
 import { socialLinks, whatsappLinks } from '@/config/social';
@@ -14,6 +15,7 @@ export function MobileNavigation() {
         {navigation.map((item) => (
           <a href={item.href} className="mobile-nav-link" key={item.href}>{item.label}</a>
         ))}
+        <HeaderAccountMenu variant="mobile" />
         <a
           href="/reservas"
           className="mobile-nav-link"

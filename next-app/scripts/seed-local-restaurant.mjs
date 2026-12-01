@@ -755,7 +755,6 @@ async function seedDemoData(connection, { areaIds, typeIds, tableIds, shiftIds }
       { channel: 'email', template: 'reservation_reminder_24h', recipient: 'isabela.nascimento@demo.thewine.local', dedupeKey: 'demo-notification-reminder-001', status: 'pending', attempts: 0, scheduledAt: currentDateTime(-5), payload: { publicCode: 'DEMO-FUTURA-CONF', reservationDate: dateOffset(baseDate, 1) } },
       { channel: 'whatsapp', template: 'reservation_reminder_3h', recipient: '91988880004', dedupeKey: 'demo-notification-reminder-002', status: 'processing', attempts: 1, scheduledAt: currentDateTime(-10), payload: { publicCode: 'DEMO-HOJE-CONF', startTime: '19:00' } },
       { channel: 'sms', template: 'reservation_cancellation', recipient: '91988880002', dedupeKey: 'demo-notification-cancelled-001', status: 'failed', attempts: 2, scheduledAt: currentDateTime(-30), lastError: 'Falha demonstrativa do provedor de mensagens.', payload: { publicCode: 'DEMO-CANCELADA-01' } },
-      { channel: 'email', template: 'waitlist_available', recipient: 'diego.santos@demo.thewine.local', dedupeKey: 'demo-notification-waitlist-001', status: 'cancelled', attempts: 0, scheduledAt: currentDateTime(-240), payload: { referenceCode: 'WL-DEMO-0002' } },
     ];
     for (const notification of notificationData) await upsertNotification(connection, notification);
 

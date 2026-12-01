@@ -26,6 +26,9 @@ export type SystemEmailTemplate = {
   body: string;
   variables: string[];
   active: boolean;
+  scope?: 'operational' | 'manual';
+  channel?: 'email' | 'whatsapp';
+  editorDocument?: unknown | null;
   updatedAt: string | null;
 };
 
@@ -59,6 +62,7 @@ export type UpdateEmailTemplateInput = {
   subject: string;
   body: string;
   active: boolean;
+  editorDocument?: unknown | null;
 };
 
 export interface SystemRepository {
@@ -68,6 +72,7 @@ export interface SystemRepository {
   saveReservationWhatsappNumber(number: string): Promise<void>;
   saveSmtpSettings(input: SaveSmtpSettingsInput): Promise<void>;
   recordSmtpTest(status: Exclude<SmtpTestStatus, 'not_tested'>): Promise<void>;
+  listActiveEmailTemplateKeys(): Promise<string[]>;
   updateEmailTemplate(input: UpdateEmailTemplateInput): Promise<void>;
   restoreEmailTemplate(id: number): Promise<void>;
 }

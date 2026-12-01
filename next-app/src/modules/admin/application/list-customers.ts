@@ -1,10 +1,10 @@
-import type { AdminCustomer, AdminRepository } from './ports';
+import type { AdminCustomerPage, AdminCustomerQuery, AdminRepository } from './ports';
 
 export type ListCustomersDependencies = { admin: AdminRepository };
 
 export function listAdminCustomers(
-  search: string | undefined,
+  query: AdminCustomerQuery,
   dependencies: ListCustomersDependencies,
-): Promise<AdminCustomer[]> {
-  return dependencies.admin.listCustomers(search);
+): Promise<AdminCustomerPage> {
+  return dependencies.admin.listCustomers(query);
 }

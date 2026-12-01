@@ -36,5 +36,5 @@ The reservation tokens live in `src/styles/reservation-tokens.css`. The legacy h
 ## Floating account control
 
 - The home-only account button uses a 56px fixed circle at the lower-right viewport edge, with 24px desktop and 16px mobile spacing plus safe-area insets. Its adjacent panel is 224px wide on desktop and constrained to the viewport on mobile.
-- Keep the control in the existing black-and-gold identity: `--wine-panel`, `--wine-gold`, `--wine-gold-soft`, `--wine-border`, and Albert Sans body text. Local styles belong to `src/components/account/FloatingAccountMenu.module.css`; do not add global selectors or change shared token values.
+- Keep the control in the existing black-and-gold identity: `--wine-panel`, `--wine-gold`, `--wine-gold-soft`, `--wine-border`, and Albert Sans body text. Local styles belong to `src/components/account/HeaderAccountMenu.module.css`; do not add global selectors or change shared token values.
 - The panel is a non-modal navigation popover. Keep its contents out of focus and the accessibility tree while closed, respect reduced motion, and suppress the root behind existing modal and mobile-navigation overlays. The component owns customer session revalidation and the real customer sign-out request; do not couple it to reservation-flow creation.

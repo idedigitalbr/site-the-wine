@@ -2549,6 +2549,24 @@
         /* ========================================
            RESPONSIVE CONFIGURATIONS
            ======================================== */
+        /* Navbar com o item Login/Cadastro|Conta: abre espaço entre menu, logo e reserva */
+        @media (max-width: 1379px) and (min-width: 993px) {
+            .header-container {
+                padding: 0 2rem;
+            }
+
+            .nav-menu {
+                gap: 0.8rem;
+            }
+        }
+
+        @media (max-width: 1319px) and (min-width: 993px) {
+            .header-social-link,
+            .header-separator {
+                display: none;
+            }
+        }
+
         @media (max-width: 992px) {
             .nav-menu, .header-right-side {
                 display: none;

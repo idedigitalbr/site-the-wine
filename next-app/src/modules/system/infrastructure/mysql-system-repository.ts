@@ -38,6 +38,9 @@ type TemplateRow = RowDataPacket & {
   body: string;
   variables: string | string[];
   active: number;
+  templateScope?: string;
+  editorDocument?: unknown | null;
+  channel?: string;
   updatedAt: string | null;
 };
 
@@ -100,6 +103,9 @@ function mapTemplate(row: TemplateRow): SystemEmailTemplate {
     body: row.body,
     variables: parsedVariables,
     active: Boolean(row.active),
+    scope: row.templateScope === 'manual' ? 'manual' : 'operational',
+    channel: row.channel === 'whatsapp' ? 'whatsapp' : 'email',
+    editorDocument: row.editorDocument ?? null,
     updatedAt: row.updatedAt,
   };
 }
@@ -122,11 +128,21 @@ export class MysqlSystemRepository implements SystemRepository {
       `),
       pool.execute<TemplateRow[]>(`
         SELECT id, template_key AS templateKey, name, description, subject, body,
+               variables, active, template_scope AS templateScope,
+               editor_document AS editorDocument, channel,
+               DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i') AS updatedAt
+        FROM system_email_templates WHERE channel = 'email'
+        ORDER BY sort_order, id
+      `).catch((error: unknown) => {
+        if (!(error && typeof error === 'object' && 'code' in error && (error as { code?: string }).code === 'ER_BAD_FIELD_ERROR')) throw error;
+        return pool.execute<TemplateRow[]>(`
+        SELECT id, template_key AS templateKey, name, description, subject, body,
                variables, active,
                DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i') AS updatedAt
         FROM system_email_templates
         ORDER BY sort_order, id
-      `),
+      `);
+      }),
       pool.execute<ReservationSettingsRow[]>(`
         SELECT public_reservation_enabled AS publicReservationEnabled,
                reservation_whatsapp_number AS reservationWhatsappNumber
@@ -196,12 +212,21 @@ export class MysqlSystemRepository implements SystemRepository {
     );
   }
 
+  async listActiveEmailTemplateKeys(): Promise<string[]> {
+    const [rows] = await getDatabasePool().query<Array<RowDataPacket & { templateKey: string }>>(
+      `SELECT template_key AS templateKey
+       FROM system_email_templates
+       WHERE active = 1`,
+    );
+    return rows.map((row) => row.templateKey);
+  }
+
   async updateEmailTemplate(input: UpdateEmailTemplateInput): Promise<void> {
     const [result] = await getDatabasePool().execute<ResultSetHeader>(
       `UPDATE system_email_templates
-       SET subject = ?, body = ?, active = ?
-       WHERE id = ?`,
-      [input.subject, input.body, input.active, input.id],
+       SET subject = ?, body = ?, active = ?, editor_document = COALESCE(?, editor_document), template_scope = IF(? = 1, 'manual', template_scope)
+       WHERE id = ? AND (channel = 'email' OR channel IS NULL)`,
+      [input.subject, input.body, input.active, input.editorDocument ? JSON.stringify(input.editorDocument) : null, input.editorDocument ? 1 : 0, input.id],
     );
     assertAffectedRows(result, 'Email template not found');
   }
@@ -210,7 +235,7 @@ export class MysqlSystemRepository implements SystemRepository {
     const [result] = await getDatabasePool().execute<ResultSetHeader>(
       `UPDATE system_email_templates
        SET subject = default_subject, body = default_body, active = 1
-       WHERE id = ?`,
+       WHERE id = ? AND (channel = 'email' OR channel IS NULL)`,
       [id],
     );
     assertAffectedRows(result, 'Email template not found');

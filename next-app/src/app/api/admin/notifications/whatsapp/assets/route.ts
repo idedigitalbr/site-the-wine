@@ -1,0 +1,5 @@
+import { NextResponse } from 'next/server';
+import { AdminAuthError, requireAdminSession } from '@/server/admin/auth';
+import { hasTrustedOrigin } from '@/server/customer-auth/origin';
+import { storeMessageImage } from '@/server/notifications/message-assets';
+export async function POST(request: Request) { try { if (!hasTrustedOrigin(request)) return NextResponse.json({ error: 'untrusted_origin' }, { status: 403 }); await requireAdminSession(); const file = (await request.formData()).get('file'); if (!(file instanceof File)) return NextResponse.json({ error: 'invalid_image' }, { status: 400 }); return NextResponse.json(await storeMessageImage(file), { headers: { 'Cache-Control': 'no-store' } }); } catch (error) { if (error instanceof AdminAuthError) return NextResponse.json({ error: 'unauthorized' }, { status: 401 }); if (error instanceof Error && error.message === 'invalid_image') return NextResponse.json({ error: 'invalid_image' }, { status: 400 }); return NextResponse.json({ error: 'upload_failed' }, { status: 503 }); } }

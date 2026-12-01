@@ -33,6 +33,10 @@ export function testSystemSmtpSettings(recipientEmail: string) {
   return testSmtpSettings(recipientEmail, { system: systemRepository });
 }
 
+export function listActiveSystemEmailTemplateKeys() {
+  return systemRepository.listActiveEmailTemplateKeys();
+}
+
 export function updateSystemEmailTemplate(input: UpdateEmailTemplateInput) {
   return updateEmailTemplate(input, { system: systemRepository });
 }
