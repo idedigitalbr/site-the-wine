@@ -60,6 +60,6 @@ test('production Compose requires auth secrets and explicitly lists trusted orig
   assert.match(compose, /CUSTOMER_CPF_LOOKUP_SECRET:\s*\$\{CUSTOMER_CPF_LOOKUP_SECRET:\?/);
   assert.match(compose, /CUSTOMER_AUTH_TRUST_PROXY_HEADERS:\s*\$\{CUSTOMER_AUTH_TRUST_PROXY_HEADERS:-true\}/);
   assert.match(compose, /CUSTOMER_AUTH_TRUSTED_ORIGINS:/);
-  assert.match(compose, /thewine\.suporteide\.digital/);
+  assert.doesNotMatch(compose, /suporteide\.digital/);
   assert.match(compose, /thewineexperience\.com\.br/);
 });
