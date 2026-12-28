@@ -298,6 +298,13 @@ jobs:
               service = services.get(name)
               if not service or service.get("container_name") != container_name:
                   raise SystemExit(f"ABORT: active stack service {name!r} does not match the expected container.")
+          # Remove a rota de homologacao (thewine.suporteide.digital) do stack ativo
+          web_labels = services["web"].get("labels")
+          if isinstance(web_labels, dict):
+              for key in [k for k in web_labels if "routers.thewine-router" in k]:
+                  del web_labels[key]
+          elif isinstance(web_labels, list):
+              services["web"]["labels"] = [item for item in web_labels if "routers.thewine-router" not in str(item)]
           for name, target in (("web", None), ("migrate", "runner")):
               service = services[name]
               service.pop("image", None)
@@ -352,3 +359,21 @@ jobs:
           fi
           "${COMPOSE[@]}" ps
           REMOTE
+
+      - name: Verify site is live on official domain
+        run: |
+          set -euo pipefail
+          for domain in thewineexperience.com.br www.thewineexperience.com.br; do
+            ok=""
+            for attempt in $(seq 1 12); do
+              code=$(curl -sL -o /dev/null -w "%{http_code}" --max-time 15 "https://$domain/" || echo "000")
+              echo "$domain tentativa $attempt: HTTP $code"
+              if [ "$code" = "200" ]; then ok=1; break; fi
+              sleep 10
+            done
+            if [ -z "$ok" ]; then
+              echo "ERRO: $domain nao respondeu 200 apos o deploy" >&2
+              exit 1
+            fi
+          done
+          echo "Todos os dominios respondendo 200."
